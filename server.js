@@ -1,7 +1,7 @@
 const express=require('express');const http=require('http');const {Server}=require('socket.io');const path=require('path');
 const app=express();const server=http.createServer(app);const io=new Server(server);
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:5}));
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:6}));
 const WEAPONS={
  revolver:{name:'Revolver',dmg:55,head:120,rate:650,mag:6,reload:1700},
  pistol:{name:'Pistol',dmg:30,head:65,rate:260,mag:12,reload:1100},
@@ -9,13 +9,13 @@ const WEAPONS={
 const rooms=new Map();
 function code(){let c;do{c=String(Math.floor(100000+Math.random()*900000))}while(rooms.has(c));return c}
 const SPAWNS=[{x:8,z:24,yaw:0.32},{x:-8,z:-24,yaw:Math.PI+0.32}];
-function newPlayer(id,name,i){return {id,name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,crouch:false,sprinting:false,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30},reloadingUntil:0,lastShot:0}}
+function newPlayer(id,name,i){return {id,name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,crouch:false,sprinting:false,autoRun:false,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30},reloadingUntil:0,lastShot:0}}
 function pub(r){return {code:r.code,state:r.state,round:r.round,target:r.target,walls:r.walls,
  timeLeft:r.roundEndsAt?Math.max(0,Math.ceil((r.roundEndsAt-Date.now())/1000)):100,roundEndsAt:r.roundEndsAt||0,serverNow:Date.now(),
- players:r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,score:p.score,hp:p.hp,x:p.x,z:p.z,yaw:p.yaw,alive:p.alive,gloo:p.gloo,crouch:p.crouch,sprinting:p.sprinting,stamina:Math.round(p.stamina),weapon:p.weapon,ammo:p.ammo[p.weapon],mag:WEAPONS[p.weapon].mag,reloading:Date.now()<p.reloadingUntil}))}}
+ players:r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,score:p.score,hp:p.hp,x:p.x,z:p.z,yaw:p.yaw,alive:p.alive,gloo:p.gloo,crouch:p.crouch,sprinting:p.sprinting,autoRun:!!p.autoRun,stamina:Math.round(p.stamina),weapon:p.weapon,ammo:p.ammo[p.weapon],mag:WEAPONS[p.weapon].mag,reloading:Date.now()<p.reloadingUntil}))}}
 function emit(r){io.to(r.code).emit('room',pub(r))}
 function reset(r){const s=SPAWNS;
- r.players.forEach((p,i)=>{p.x=s[i].x;p.z=s[i].z;p.yaw=s[i].yaw;p.hp=200;p.alive=true;p.gloo=3;p.crouch=false;p.sprinting=false;p.stamina=100;p.weapon='rifle';p.lastShot=0;p.ammo={revolver:6,pistol:12,rifle:30};p.reloadingUntil=0});
+ r.players.forEach((p,i)=>{p.x=s[i].x;p.z=s[i].z;p.yaw=s[i].yaw;p.hp=200;p.alive=true;p.gloo=3;p.crouch=false;p.sprinting=false;p.autoRun=false;p.stamina=100;p.weapon='rifle';p.lastShot=0;p.ammo={revolver:6,pistol:12,rifle:30};p.reloadingUntil=0});
  r.walls=[];r.roundEndsAt=Date.now()+100000}
 function segBlock(x1,z1,x2,z2,w){const wx=Math.cos(w.yaw),wz=-Math.sin(w.yaw);
  const ax=w.x-wx*2.6,az=w.z-wz*2.6,bx=w.x+wx*2.6,bz=w.z+wz*2.6;
@@ -40,14 +40,17 @@ io.on('connection',socket=>{
  socket.on('ready',()=>{const r=room();if(!r)return;const p=me();if(p)p.ready=!p.ready;emit(r);
   if(r.players.length===2&&r.players.every(x=>x.ready)&&r.state==='lobby'){r.state='countdown';r.roundEndsAt=Date.now()+2400+100000;emit(r);let n=3;const iv=setInterval(()=>{io.to(r.code).emit('count',n);n--;if(n<0){clearInterval(iv);reset(r);r.state='playing';emit(r)}},800)}});
  socket.on('move',d=>{const r=room();if(!r||r.state!=='playing')return;const p=me();if(!p||!p.alive)return;
-  p.crouch=!!d.crouch;const mag=Math.hypot(d.dx||0,d.dz||0);if(mag>1){d.dx/=mag;d.dz/=mag}
-  const wantSprint=!!d.sprint&&mag>0.3&&!p.crouch;
-  p.sprinting=wantSprint&&p.stamina>1;
-  if(p.sprinting)p.stamina=Math.max(0,p.stamina-0.85);else p.stamina=Math.min(100,p.stamina+0.55);
-  const step=p.crouch?0.15:(p.sprinting?0.5:0.31);
+  p.crouch=!!d.crouch;if(typeof d.yaw==='number')p.yaw=d.yaw;
+  p.autoRun=!!d.autoRun&&!p.crouch;
+  if(p.autoRun){d.dx=-Math.sin(p.yaw);d.dz=-Math.cos(p.yaw)} // auto-run: aim direction me apne aap bhago
+  const mag=Math.hypot(d.dx||0,d.dz||0);if(mag>1){d.dx/=mag;d.dz/=mag}
+  const wantSprint=(!!d.sprint||p.autoRun)&&mag>0.3&&!p.crouch;
+  p.sprinting=wantSprint&&(p.autoRun||p.stamina>1);
+  if(p.sprinting)p.stamina=Math.max(0,p.stamina-(p.autoRun?0.28:0.56));else p.stamina=Math.min(100,p.stamina+0.37);
+  const step=(p.crouch?0.15:(p.sprinting?(p.stamina>1?0.5:0.36):0.31))*0.66;
   let nx=Math.max(-30,Math.min(30,p.x+(d.dx||0)*step)),nz=Math.max(-30,Math.min(30,p.z+(d.dz||0)*step));
   for(const w of r.walls){if(Math.hypot(nx-w.x,nz-w.z)<1.5){nx=p.x;nz=p.z}}
-  p.x=nx;p.z=nz;if(typeof d.yaw==='number')p.yaw=d.yaw});
+  p.x=nx;p.z=nz});
  socket.on('switch',({weapon})=>{const r=room(),p=me();if(!r||!p||!WEAPONS[weapon])return;p.weapon=weapon;p.reloadingUntil=0;p.lastShot=0;emit(r)});
  socket.on('reload',()=>{const r=room(),p=me();if(r&&p&&r.state==='playing')startReload(r,p)});
  socket.on('gloo',()=>{const r=room();if(!r||r.state!=='playing')return;const p=me();if(!p||!p.alive||p.gloo<=0)return;
@@ -69,11 +72,11 @@ io.on('connection',socket=>{
   let dmg=headshot?w.head:w.dmg;if(t.crouch&&!headshot)dmg=Math.round(dmg*0.8);
   t.hp-=dmg;io.to(r.code).emit('hit',{target:t.id,from:p.id,dmg,headshot,hp:Math.max(0,t.hp),weapon:p.weapon,x:t.x,z:t.z});
   if(t.hp<=0){t.alive=false;endRound(r,p,headshot,'kill')}});
- socket.on('rematch',()=>{const r=room();if(!r)return;r.players.forEach(p=>{p.score=0;p.ready=false});r.round=1;r.state='lobby';r.walls=[];emit(r)});
+ socket.on('rematch',()=>{const r=room();if(!r)return;r.players.forEach(p=>{p.score=0;p.ready=false;p.autoRun=false;p.sprinting=false});r.round=1;r.state='lobby';r.walls=[];emit(r)});
  socket.on('disconnect',()=>{const r=room();if(!r)return;r.players=r.players.filter(p=>p.id!==socket.id);if(!r.players.length)rooms.delete(r.code);else{r.state='lobby';r.players[0].ready=false;io.to(r.code).emit('err','Dost room chhod gaya.');emit(r)}});
 });
 setInterval(()=>{for(const r of rooms.values()){
  if(r.state==='playing'&&Date.now()>=r.roundEndsAt){const[a,b]=r.players;
   const winner=a.hp===b.hp?null:(a.hp>b.hp?a:b);if(b&&!winner){} endRound(r,winner,false,'time')}
- if(r.state==='playing'||r.state==='between')io.to(r.code).emit('state',pub(r))}},50);
-const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v5 on',PORT));
+ if(r.state==='playing'||r.state==='between')io.to(r.code).emit('state',pub(r))}},33);
+const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v6 on',PORT));
