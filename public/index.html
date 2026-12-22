@@ -1,58 +1,129 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>RTF 1v1 Arena</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0b0f1a;color:#fff;text-align:center}h1{margin:14px 0 4px;color:#ffd54a}.sub{color:#9fb3c8;margin-bottom:14px}.card{background:#141b2d;border:1px solid #26324d;border-radius:16px;padding:18px;margin:12px auto;max-width:460px}input{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #33415e;background:#0b0f1a;color:#fff;font-size:17px;text-align:center}button{background:#ffd54a;color:#111;border:0;border-radius:12px;padding:14px 20px;font-size:17px;font-weight:800;margin:6px;cursor:pointer}button.alt{background:#26324d;color:#fff}.code{font-size:42px;letter-spacing:8px;font-weight:900;color:#ffd54a}.player{display:flex;justify-content:space-between;background:#0b0f1a;border-radius:10px;padding:12px;margin:8px 0}.ready{color:#4ade80}.wait{color:#fbbf24}#msg{color:#f87171;min-height:22px}#game{display:none}canvas{background:#16233a;border:2px solid #33415e;border-radius:12px;max-width:96vw;height:auto;touch-action:none}.hud{display:flex;justify-content:space-between;max-width:800px;margin:8px auto;padding:0 8px;font-weight:800}.controls{display:flex;justify-content:space-between;max-width:800px;margin:6px auto;padding:0 14px}#joy{width:130px;height:130px;border:2px solid #33415e;border-radius:50%;position:relative;touch-action:none}#stick{width:54px;height:54px;background:#ffd54a;border-radius:50%;position:absolute;left:36px;top:36px}#fire{width:110px;height:110px;border-radius:50%;background:#ef4444;color:#fff;font-size:20px}#banner{font-size:30px;font-weight:900;color:#ffd54a;min-height:40px}</style></head><body>
-<h1>RTF 1v1 ARENA</h1><div class="sub">Free Fire custom room jaisa — dost ke saath 1v1</div>
-<div id="lobby" class="card">
-<input id="name" placeholder="Apna naam likho" maxlength="16">
-<button id="create">Room Banao</button>
-<div style="margin:12px 0;color:#9fb3c8">— ya dost ke room me jao —</div>
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>RTF 1v1 Custom</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1a;color:#fff;font-family:system-ui,Arial}
+#lobby{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1d2b4d,#0b0f1a);padding:16px;text-align:center;z-index:5}
+h1{color:#ffd54a;margin:0;font-size:34px;letter-spacing:1px}.sub{color:#9fb3c8;margin:6px 0 16px}
+.card{background:rgba(20,27,45,.92);border:1px solid #33415e;border-radius:18px;padding:18px;width:min(430px,94vw)}
+input{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #33415e;background:#0b0f1a;color:#fff;font-size:18px;text-align:center}
+button{background:#ffd54a;color:#111;border:0;border-radius:12px;padding:15px 22px;font-size:18px;font-weight:900;margin:6px;cursor:pointer}
+button.alt{background:#26324d;color:#fff}.code{font-size:44px;letter-spacing:9px;font-weight:900;color:#ffd54a}
+.player{display:flex;justify-content:space-between;background:#0b0f1a;border-radius:10px;padding:12px;margin:8px 0}.ready{color:#4ade80}.wait{color:#fbbf24}#msg{color:#f87171;min-height:22px}
+#game{display:none;position:fixed;inset:0}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;color:#fff;text-shadow:0 0 6px #000;pointer-events:none;z-index:3}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;font-weight:900;text-shadow:0 1px 4px #000;z-index:3;font-size:15px}
+#banner{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:38px;font-weight:900;color:#ffd54a;text-shadow:0 2px 8px #000;z-index:3;pointer-events:none}
+#hitmark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:24px;font-weight:900;color:#ff5252;z-index:3;pointer-events:none}
+#joy{position:absolute;left:22px;bottom:26px;width:138px;height:138px;border:2px solid rgba(255,255,255,.45);border-radius:50%;z-index:4;touch-action:none;background:rgba(0,0,0,.18)}
+#stick{width:58px;height:58px;background:rgba(255,213,74,.9);border-radius:50%;position:absolute;left:38px;top:38px}
+.btn{position:absolute;z-index:4;border-radius:50%;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.5)}
+#fire{right:26px;bottom:30px;width:118px;height:118px;background:rgba(239,68,68,.82);font-size:21px}
+#gloo{right:158px;bottom:24px;width:86px;height:86px;background:rgba(56,189,248,.82);font-size:15px}
+#jump{right:44px;bottom:162px;width:72px;height:72px;background:rgba(74,222,128,.75);font-size:14px}
+#sens{position:absolute;left:12px;top:52px;z-index:4;background:rgba(0,0,0,.45);padding:8px 10px;border-radius:12px;font-size:13px}
+#sens input{width:110px;padding:0;margin:4px 0}
+#rematch{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);z-index:5;display:none}
+</style></head><body>
+<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Free Fire custom room jaisa — full screen, gloo wall ke saath</div>
+<div class="card"><input id="name" placeholder="Apna naam likho" maxlength="16">
+<button id="create">Room Banao</button><div style="color:#9fb3c8;margin:10px">— ya dost ke room me jao —</div>
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
 <button id="join" class="alt">Room Join Karo</button>
 <div id="roomBox" style="display:none"><div>Room Code dost ko bhejo:</div><div class="code" id="roomCode"></div><div id="players"></div>
-<button id="readyBtn">READY</button><div class="sub">Dono READY dabayenge to match start hoga. Pehle 5 round jeetne wala winner.</div></div>
-<div id="msg"></div></div>
-<div id="game"><div class="hud"><span id="p1"></span><span id="round"></span><span id="p2"></span></div><div id="banner"></div>
-<canvas id="cv" width="800" height="600"></canvas>
-<div class="controls"><div id="joy"><div id="stick"></div></div><button id="fire">FIRE</button></div>
-<div class="sub">Mobile: left joystick se chalo, FIRE dabao. Computer: WASD + mouse, click = fire.</div>
-<button id="rematch" class="alt" style="display:none">Phir Se Khelo</button></div>
-<script src="/socket.io/socket.io.js"></script><script>
-const s=io();let you=null,room=null,state=null,keys={},mouse={x:400,y:300,down:false},joy={dx:0,dy:0},firing=false;
+<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 3 gloo wall.</div></div>
+<div id="msg"></div></div></div>
+
+<div id="game"><canvas id="cv"></canvas><div id="cross">+</div>
+<div id="hud"><span id="p1"></span><span id="round"></span><span id="p2"></span></div>
+<div id="banner"></div><div id="hitmark"></div>
+<div id="sens">Sensitivity <span id="sensVal">180</span><br><input type="range" id="sensRange" min="40" max="320" value="180"></div>
+<div id="joy"><div id="stick"></div></div>
+<button class="btn" id="gloo">GLOO<br><span id="glooN">3</span></button>
+<button class="btn" id="jump">JUMP</button>
+<button class="btn" id="fire">FIRE</button>
+<button id="rematch">Phir Se Khelo</button></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const s=io();let you=null,room=null,state=null,yaw=0,pitch=0,keys={},joy={dx:0,dy:0},firing=false,sens=180,jumpY=0,jumpV=0;
 const $=id=>document.getElementById(id);
 $('create').onclick=()=>s.emit('create',{name:$('name').value||'Player 1'});
 $('join').onclick=()=>s.emit('join',{name:$('name').value||'Player 2',code:$('joinCode').value});
 $('readyBtn').onclick=()=>s.emit('ready');
-$('rematch').onclick=()=>{$('rematch').style.display='none';$('game').style.display='none';$('lobby').style.display='block';s.emit('rematch')};
+$('rematch').onclick=()=>{$('rematch').style.display='none';$('game').style.display='none';$('lobby').style.display='flex';s.emit('rematch')};
+$('sensRange').oninput=e=>{sens=+e.target.value;$('sensVal').textContent=sens};
 s.on('joined',d=>{you=d.you;$('roomBox').style.display='block';$('roomCode').textContent=d.code;$('msg').textContent=''});
 s.on('err',m=>$('msg').textContent=m);
-s.on('room',r=>{room=r;$('players').innerHTML=r.players.map(p=>'<div class="player"><span>'+p.name+'</span><span class="'+(p.ready?'ready':'wait')+'">'+(p.ready?'READY':'WAIT')+'</span></div>').join('')+(r.players.length<2?'<div class="player"><span>Khali seat</span><span class="wait">Dost ka intezaar…</span></div>':'');
- if(r.state==='playing'||r.state==='countdown'){$('lobby').style.display='none';$('game').style.display='block'}
- if(r.state==='finished'){const w=r.players.reduce((a,b)=>a.score>b.score?a:b);$('banner').textContent='🏆 '+w.name+' JEET GAYA!';$('rematch').style.display='inline-block'}});
-s.on('count',n=>{$('lobby').style.display='none';$('game').style.display='block';$('banner').textContent=n>0?n:'GO!';if(n===0)setTimeout(()=>$('banner').textContent='',700)});
-s.on('roundEnd',d=>{$('banner').textContent=d.winner+' ne round jeeta!';setTimeout(()=>{if(room&&room.state!=='finished')$('banner').textContent=''},1800)});
-s.on('state',st=>{state=st;draw()});
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const cv=$('cv'),ctx=cv.getContext('2d');
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*800/r.width;mouse.y=(e.clientY-r.top)*600/r.height});
-cv.addEventListener('pointerdown',()=>mouse.down=true);addEventListener('pointerup',()=>mouse.down=false);
-const joyEl=$('joy'),stick=$('stick');let joyId=null;
-joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId)});
-joyEl.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+65),dy=e.clientY-(r.top+65);const m=Math.hypot(dx,dy);if(m>42){dx*=42/m;dy*=42/m}stick.style.left=(36+dx)+'px';stick.style.top=(36+dy)+'px';joy.dx=dx/42;joy.dy=dy/42});
-const joyEnd=()=>{joyId=null;joy.dx=0;joy.dy=0;stick.style.left='36px';stick.style.top='36px'};
-joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
-$('fire').addEventListener('pointerdown',e=>{e.preventDefault();firing=true});$('fire').addEventListener('pointerup',()=>firing=false);$('fire').addEventListener('pointerleave',()=>firing=false);
-setInterval(()=>{if(!state||state.state!=='playing')return;const me=state.players.find(p=>p.id===you);if(!me)return;
- let dx=joy.dx,dy=joy.dy;if(keys['a'])dx-=1;if(keys['d'])dx+=1;if(keys['w'])dy-=1;if(keys['s'])dy+=1;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
- let angle=me.angle;const opp=state.players.find(p=>p.id!==you);
- if(Math.abs(joy.dx)+Math.abs(joy.dy)>0.15)angle=Math.atan2(joy.dy,joy.dx);else if(opp&&('ontouchstart'in window))angle=Math.atan2(opp.y-me.y,opp.x-me.x);else angle=Math.atan2(mouse.y-me.y,mouse.x-me.x);
- s.emit('input',{dx,dy,angle,fire:firing||mouse.down})},33);
-function draw(){if(!state)return;const[a,b]=state.players;
+s.on('room',r=>{room=r;state=r;
+ $('players').innerHTML=r.players.map(p=>'<div class="player"><span>'+p.name+'</span><span class="'+(p.ready?'ready':'wait')+'">'+(p.ready?'READY':'WAIT')+'</span></div>').join('')+(r.players.length<2?'<div class="player"><span>Khali seat</span><span class="wait">Dost ka intezaar…</span></div>':'');
+ if(r.state==='playing'||r.state==='countdown'){startGame()}
+ if(r.state==='finished'){const w=r.players.reduce((a,b)=>a.score>b.score?a:b);$('banner').textContent='🏆 '+w.name+' JEET GAYA!';$('rematch').style.display='block'}});
+s.on('count',n=>{startGame();$('banner').textContent=n>0?n:'GO!';if(n===0)setTimeout(()=>$('banner').textContent='',700)});
+s.on('roundEnd',d=>{$('banner').textContent=(d.headshot?'🎯 HEADSHOT! ':'')+d.winner+' ne round jeeta!';setTimeout(()=>{if(room&&room.state!=='finished')$('banner').textContent=''},2000)});
+s.on('hit',d=>{if(d.target!==you){$('hitmark').textContent=(d.headshot?'HEADSHOT ':'')+'-'+d.dmg;setTimeout(()=>$('hitmark').textContent='',600)}});
+s.on('state',st=>{state=st;room=st;syncScene()});
+function startGame(){if($('game').style.display!=='block'){$('lobby').style.display='none';$('game').style.display='block';initThree();const me=state&&state.players.find(p=>p.id===you);if(me)yaw=me.yaw;
+ if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}}
+// THREE scene
+let renderer,scene,camera,playerMeshes={},wallMeshes=[],gun;
+function initThree(){if(renderer)return;const cv=$('cv');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x87b7e8);scene.fog=new THREE.Fog(0x87b7e8,40,120);
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,200);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x445533,0.95));const sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(20,40,10);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(64,64),new THREE.MeshLambertMaterial({color:0x5d8a4a}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+ const grid=new THREE.GridHelper(64,32,0xffffff,0x3f6b34);grid.position.y=0.02;scene.add(grid);
+ // boundary + crates
+ const wallMat=new THREE.MeshLambertMaterial({color:0x8a6d4a});
+ [[0,-32,64,1],[0,32,64,1],[-32,0,1,64],[32,0,1,64]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[2],3,a[3]),wallMat);m.position.set(a[0],1.5,a[1]);scene.add(m)});
+ [[-12,-10],[12,-10],[-12,10],[12,10],[0,0],[-20,0],[20,0]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(3,2.2,3),new THREE.MeshLambertMaterial({color:0xb0894f}));m.position.set(a[0],1.1,a[1]);scene.add(m)});
+ // gun in hand
+ gun=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.14,0.62),new THREE.MeshLambertMaterial({color:0x222222}));gun.add(body);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4),new THREE.MeshLambertMaterial({color:0x444444}));barrel.rotation.x=Math.PI/2;barrel.position.set(0,0.04,-0.45);gun.add(barrel);
+ gun.position.set(0.28,-0.26,-0.55);camera.add(gun);scene.add(camera);
+ resize();addEventListener('resize',resize);requestAnimationFrame(loop)}
+function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+function makePlayer(color){const g=new THREE.Group();
+ const legs=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.8,0.35),new THREE.MeshLambertMaterial({color:0x2b3a55}));legs.position.y=0.4;g.add(legs);
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.75,0.4),new THREE.MeshLambertMaterial({color}));torso.position.y=1.18;g.add(torso);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.42,0.42),new THREE.MeshLambertMaterial({color:0xe8b88a}));head.position.y=1.82;g.add(head);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.14,0.48),new THREE.MeshLambertMaterial({color}));cap.position.y=2.08;g.add(cap);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.18,0.7),new THREE.MeshLambertMaterial({color}));arm.position.set(0.3,1.35,-0.35);g.add(arm);
+ const gunM=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.14,0.8),new THREE.MeshLambertMaterial({color:0x222222}));gunM.position.set(0.3,1.38,-0.7);g.add(gunM);
+ return g}
+function syncScene(){if(!scene||!state)return;const[a,b]=state.players;
  $('p1').textContent=a?a.name+' ❤️'+Math.max(0,a.hp)+' ⭐'+a.score:'';
  $('p2').textContent=b?b.name+' ❤️'+Math.max(0,b.hp)+' ⭐'+b.score:'';
- $('round').textContent='Round '+state.round+' / 5 jeet';
- ctx.clearRect(0,0,800,600);ctx.strokeStyle='#22304d';for(let x=0;x<800;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,600);ctx.stroke()}for(let y=0;y<600;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke()}
- ctx.fillStyle='#2b3c5e';[[350,120,100,24],[350,456,100,24],[120,270,24,60],[656,270,24,60]].forEach(o=>ctx.fillRect(...o));
- for(const bl of state.bullets){ctx.fillStyle='#ffd54a';ctx.beginPath();ctx.arc(bl.x,bl.y,4,0,7);ctx.fill()}
- state.players.forEach((p,i)=>{if(!p.alive)return;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.fillStyle=i===0?'#3b82f6':'#ef4444';ctx.beginPath();ctx.arc(0,0,22,0,7);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(14,-4,26,8);ctx.restore();
-  ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText(p.name+(p.id===you?' (tum)':''),p.x,p.y-32);
-  ctx.fillStyle='#333';ctx.fillRect(p.x-26,p.y-28,52,6);ctx.fillStyle='#4ade80';ctx.fillRect(p.x-26,p.y-28,52*Math.max(0,p.hp)/100,6)})}
+ $('round').textContent='Round '+state.round+' | 5 jeet';
+ const me=state.players.find(p=>p.id===you);if(me)$('glooN').textContent=me.gloo;
+ state.players.forEach((p,i)=>{if(p.id===you)return;if(!playerMeshes[p.id]){playerMeshes[p.id]=makePlayer(i===0?0x3b82f6:0xef4444);scene.add(playerMeshes[p.id])}
+  const m=playerMeshes[p.id];m.visible=p.alive;m.position.set(p.x,0,p.z);m.rotation.y=p.yaw});
+ // walls
+ while(wallMeshes.length<state.walls.length){const m=new THREE.Mesh(new THREE.BoxGeometry(4,2.4,0.35),new THREE.MeshLambertMaterial({color:0x38bdf8,transparent:true,opacity:0.88}));
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xe0f2fe}));m.add(edge);scene.add(m);wallMeshes.push(m)}
+ wallMeshes.forEach((m,i)=>{const w=state.walls[i];m.visible=!!w;if(w){m.position.set(w.x,1.2,w.z);m.rotation.y=w.yaw}})}
+function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;const me=state.players.find(p=>p.id===you);if(!me)return;
+ if(jumpV||jumpY>0){jumpY+=jumpV;jumpV-=0.012;if(jumpY<=0){jumpY=0;jumpV=0}}
+ camera.position.set(me.x,1.72+jumpY,me.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ if(gun)gun.position.y=-0.26+Math.sin(Date.now()/180)*0.008;
+ renderer.render(scene,camera)}
+// controls
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joyEl=$('joy'),stick=$('stick');let joyId=null;
+joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);e.stopPropagation()});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+69),dy=e.clientY-(r.top+69);const m=Math.hypot(dx,dy);if(m>46){dx*=46/m;dy*=46/m}stick.style.left=(40+dx)+'px';stick.style.top=(40+dy)+'px';joy.dx=dx/46;joy.dy=dy/46});
+const joyEnd=()=>{joyId=null;joy.dx=0;joy.dy=0;stick.style.left='40px';stick.style.top='40px'};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+// look: drag anywhere on canvas (right side mainly)
+let lookId=null,lastX=0,lastY=0;const cv=$('cv');
+cv.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const k=sens/100000;yaw-=(e.clientX-lastX)*k*10;pitch-=(e.clientY-lastY)*k*10;pitch=Math.max(-1.2,Math.min(1.2,pitch));lastX=e.clientX;lastY=e.clientY});
+cv.addEventListener('pointerup',()=>lookId=null);
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();firing=true});$('fire').addEventListener('pointerup',()=>firing=false);$('fire').addEventListener('pointerleave',()=>firing=false);
+$('gloo').addEventListener('pointerdown',e=>{e.preventDefault();s.emit('gloo')});
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(jumpY===0)jumpV=0.16});
+setInterval(()=>{if(!state||state.state!=='playing')return;
+ let f=-joy.dy,r=joy.dx;if(keys['w'])f+=1;if(keys['s'])f-=1;if(keys['a'])r-=1;if(keys['d'])r+=1;
+ const sin=Math.sin(yaw),cos=Math.cos(yaw);
+ const dx=(-sin*f+cos*r),dz=(-cos*f-sin*r);const m=Math.hypot(dx,dz);
+ s.emit('move',{dx:m>1?dx/m:dx,dz:m>1?dz/m:dz,yaw});
+ if(firing||keys[' '])s.emit('shoot',{yaw})},50);
 </script></body></html>
