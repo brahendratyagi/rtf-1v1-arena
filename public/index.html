@@ -55,7 +55,14 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 #rotateOverlay .phone{font-size:74px;animation:rot 1.6s ease-in-out infinite}
 @keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
 #rotateOverlay h2{color:#ffb02e;margin:14px 0 6px}#rotateOverlay p{color:#b8c2d4;margin:0}
-@media(orientation:portrait){#rotateOverlay{display:flex}}
+@media(orientation:portrait){body.in-game #rotateOverlay{display:flex}
+ /* Lobby seedha phone (portrait) me: join/READY aaram se ho */
+ #lobby{justify-content:flex-start;overflow-y:auto;padding:22px 14px 30px}
+ #lobby h1{font-size:32px;margin-top:6px}
+ #lobby .card{width:min(440px,96vw);padding:16px}
+ #lobby button{width:100%;margin:8px 0;padding:16px 22px}
+ #lobby input{padding:15px;font-size:17px}
+ .code{font-size:40px}}
 #fireL{left:29vmin;bottom:6vmin;width:15vmin;height:15vmin;background:rgba(239,68,68,.72);font-size:2.6vmin}
 @media(orientation:landscape){
  #minimap{width:21vmin;height:21vmin;left:2vmin;top:2vmin;border-radius:2vmin}
@@ -81,7 +88,7 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 }
 </style></head><body>
 <div id="rotateOverlay"><div class="phone">📱</div><h2>Phone teda karo</h2><p>Ye game landscape me chalta hai, jaise Free Fire.<br>Phone ko side me ghumao, game apne aap khul jayega.</p></div>
-<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Warehouse 1v1 — phone teda karke khelo, AUTO-RUN button, gloo wall, 3 gun</div>
+<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Room yahi seedha phone se banao/join karo — match start hote hi phone teda kar lena. AUTO-RUN button, gloo wall, 3 gun</div>
 <div class="card"><input id="name" placeholder="Apna naam likho" maxlength="16">
 <button id="create">Room Banao</button><div style="color:#b8c2d4;margin:10px">— ya dost ke room me jao —</div>
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
@@ -143,7 +150,7 @@ function stepSound(fast){noiseBurst(0.07,fast?520:380,fast?0.20:0.11)}
 $('create').onclick=()=>{audio();s.emit('create',{name:$('name').value||'Player 1'})};
 $('join').onclick=()=>{audio();s.emit('join',{name:$('name').value||'Player 2',code:$('joinCode').value})};
 $('readyBtn').onclick=()=>s.emit('ready');
-$('rematch').onclick=()=>{$('rematch').style.display='none';$('banner').textContent='';$('game').style.display='none';$('lobby').style.display='flex';localPos=null;oppBuf=[];s.emit('rematch')};
+$('rematch').onclick=()=>{$('rematch').style.display='none';$('banner').textContent='';document.body.classList.remove('in-game');$('game').style.display='none';$('lobby').style.display='flex';localPos=null;oppBuf=[];s.emit('rematch')};
 $('sensRange').oninput=e=>{sens=+e.target.value;$('sensVal').textContent=sens};
 document.querySelectorAll('.wepBtns button').forEach(b=>b.onclick=()=>switchWeapon(b.dataset.wep));
 function setWeaponUI(w){myWeapon=w;document.querySelectorAll('.wepBtns button').forEach(b=>b.classList.toggle('on',b.dataset.wep===w));
@@ -185,7 +192,7 @@ function onState(st,hard){const me=st.players.find(p=>p.id===you),op=st.players.
  if(op){oppBuf.push({t:performance.now(),x:op.x,z:op.z,yaw:op.yaw,crouch:op.crouch,alive:op.alive,sprinting:op.sprinting});
   while(oppBuf.length>2&&oppBuf[1].t<performance.now()-220)oppBuf.shift()}
  syncScene()}
-function startGame(){if($('game').style.display!=='block'){$('lobby').style.display='none';$('game').style.display='block';initThree();
+function startGame(){if($('game').style.display!=='block'){$('lobby').style.display='none';$('game').style.display='block';document.body.classList.add('in-game');initThree();
  const me=state&&state.players.find(p=>p.id===you);if(me){yaw=me.yaw;localPos={x:me.x,z:me.z}}
  (async()=>{try{await document.documentElement.requestFullscreen()}catch(_){}
   try{await screen.orientation.lock('landscape')}catch(_){}})()}}
