@@ -1,7 +1,7 @@
 const express=require('express');const http=require('http');const {Server}=require('socket.io');const path=require('path');
 const app=express();const server=http.createServer(app);const io=new Server(server);
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:7}));
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:8}));
 const WEAPONS={
  revolver:{name:'Revolver',dmg:55,head:120,rate:650,mag:6,reload:1700},
  pistol:{name:'Pistol',dmg:30,head:65,rate:260,mag:12,reload:1100},
@@ -9,6 +9,40 @@ const WEAPONS={
 const rooms=new Map();
 function code(){let c;do{c=String(Math.floor(100000+Math.random()*900000))}while(rooms.has(c));return c}
 const SPAWNS=[{x:8,z:24,yaw:0.32},{x:-8,z:-24,yaw:Math.PI+0.32}];
+// Static map obstacles {x,z,hw,hd} — client ke colliders se exact match (container/crate/ramp/platform/barrel)
+const OBSTACLES=[
+ {x:-16,z:-14,hw:4.5,hd:1.6},{x:16,z:-14,hw:4.5,hd:1.6},{x:-16,z:14,hw:4.5,hd:1.6},{x:16,z:14,hw:4.5,hd:1.6},
+ {x:0,z:-22,hw:1.6,hd:4.5},{x:0,z:22,hw:1.6,hd:4.5},{x:-24,z:0,hw:1.6,hd:4.5},{x:24,z:0,hw:1.6,hd:4.5},
+ {x:-8,z:-6,hw:1.2,hd:1.2},{x:8,z:-6,hw:1.2,hd:1.2},{x:-8,z:6,hw:1.2,hd:1.2},{x:8,z:6,hw:1.2,hd:1.2},
+ {x:0,z:-11,hw:1.2,hd:1.2},{x:0,z:11,hw:1.2,hd:1.2},{x:-20,z:-20,hw:1.2,hd:1.2},{x:20,z:20,hw:1.2,hd:1.2},
+ {x:20,z:-20,hw:1.2,hd:1.2},{x:-20,z:20,hw:1.2,hd:1.2},{x:0,z:0,hw:1.2,hd:1.2},
+ {x:-17.4,z:0,hw:2.5,hd:2},{x:17.4,z:0,hw:2.5,hd:2},{x:-13,z:0,hw:2.5,hd:3.5},{x:13,z:0,hw:2.5,hd:3.5},
+ {x:-4,z:-16,hw:0.75,hd:0.75},{x:4,z:16,hw:0.75,hd:0.75},{x:-4,z:16,hw:0.75,hd:0.75},{x:4,z:-16,hw:0.75,hd:0.75}];
+const PR=0.42; // character radius
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hitsBox(x,z,o){const cx=clamp(x,o.x-o.hw,o.x+o.hw),cz=clamp(z,o.z-o.hd,o.z+o.hd);
+ return (x-cx)*(x-cx)+(z-cz)*(z-cz)<(PR-0.002)*(PR-0.002)}
+function glooLocal(x,z,w){const ax=Math.cos(w.yaw),az=-Math.sin(w.yaw),nx=-Math.sin(w.yaw),nz=-Math.cos(w.yaw);
+ const dx=x-w.x,dz=z-w.z;return {u:dx*ax+dz*az,v:dx*nx+dz*nz,ax,az,nx,nz}}
+function hitsGloo(x,z,w){const l=glooLocal(x,z,w);const cu=clamp(l.u,-2.6,2.6),cv=clamp(l.v,-0.2,0.2);
+ return (l.u-cu)*(l.u-cu)+(l.v-cv)*(l.v-cv)<(PR-0.002)*(PR-0.002)}
+function hitsAny(x,z,walls){for(const o of OBSTACLES)if(hitsBox(x,z,o))return true;
+ for(const w of walls)if(hitsGloo(x,z,w))return true;return false}
+// Agar character kisi geometry ke andar phans gaya ho to sabse paas wale kinare se bahar dhakelo
+function depenetrate(p,walls){for(let iter=0;iter<3;iter++){let moved=false;
+  for(const o of OBSTACLES){if(!hitsBox(p.x,p.z,o))continue;moved=true;
+   const cx=clamp(p.x,o.x-o.hw,o.x+o.hw),cz=clamp(p.z,o.z-o.hd,o.z+o.hd);
+   if(cx===p.x&&cz===p.z){const px=o.hw+PR-Math.abs(p.x-o.x),pz=o.hd+PR-Math.abs(p.z-o.z);
+    if(px<pz)p.x=o.x+Math.sign(p.x-o.x||1)*(o.hw+PR);else p.z=o.z+Math.sign(p.z-o.z||1)*(o.hd+PR)}
+   else{const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz)||1;p.x=cx+dx/d*PR;p.z=cz+dz/d*PR}}
+  for(const w of walls){if(!hitsGloo(p.x,p.z,w))continue;moved=true;const l=glooLocal(p.x,p.z,w);
+   let u=l.u,v=l.v;const cu=clamp(u,-2.6,2.6),cv=clamp(v,-0.2,0.2);
+   if(cu===u&&cv===v){const pu=2.6+PR-Math.abs(u),pv=0.2+PR-Math.abs(v);
+    if(pu<pv)u=Math.sign(u||1)*(2.6+PR);else v=Math.sign(v||1)*(0.2+PR)}
+   else{const du=u-cu,dv=v-cv,d=Math.hypot(du,dv)||1;u=cu+du/d*PR;v=cv+dv/d*PR}
+   p.x=w.x+u*l.ax+v*l.nx;p.z=w.z+u*l.az+v*l.nz}
+  if(!moved)break}
+ p.x=clamp(p.x,-30,30);p.z=clamp(p.z,-30,30)}
 function newPlayer(id,name,i){return {id,name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,crouch:false,sprinting:false,autoRun:false,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30},reloadingUntil:0,lastShot:0}}
 function pub(r){return {code:r.code,state:r.state,round:r.round,target:r.target,walls:r.walls,
  timeLeft:r.roundEndsAt?Math.max(0,Math.ceil((r.roundEndsAt-Date.now())/1000)):100,roundEndsAt:r.roundEndsAt||0,serverNow:Date.now(),
@@ -48,9 +82,13 @@ io.on('connection',socket=>{
   p.sprinting=wantSprint&&(p.autoRun||p.stamina>1);
   if(p.sprinting)p.stamina=Math.max(0,p.stamina-(p.autoRun?0.28:0.56));else p.stamina=Math.min(100,p.stamina+0.37);
   const step=(p.crouch?0.15:(p.sprinting?(p.stamina>1?0.5:0.36):0.31))*0.66;
-  let nx=Math.max(-30,Math.min(30,p.x+(d.dx||0)*step)),nz=Math.max(-30,Math.min(30,p.z+(d.dz||0)*step));
-  for(const w of r.walls){if(Math.hypot(nx-w.x,nz-w.z)<1.5){nx=p.x;nz=p.z}}
-  p.x=nx;p.z=nz});
+  depenetrate(p,r.walls);
+  // Axis-separated substeps: takrane par side slide hoga, seedha takraye to ruk jayega, andar kabhi nahi ghusega
+  const sub=Math.max(1,Math.ceil(step/0.07)),sx=(d.dx||0)*step/sub,sz=(d.dz||0)*step/sub;
+  for(let i=0;i<sub;i++){
+   const nx=clamp(p.x+sx,-30,30);if(!hitsAny(nx,p.z,r.walls))p.x=nx;
+   const nz=clamp(p.z+sz,-30,30);if(!hitsAny(p.x,nz,r.walls))p.z=nz}
+  depenetrate(p,r.walls)});
  socket.on('switch',({weapon})=>{const r=room(),p=me();if(!r||!p||!WEAPONS[weapon])return;p.weapon=weapon;p.reloadingUntil=0;p.lastShot=0;emit(r)});
  socket.on('reload',()=>{const r=room(),p=me();if(r&&p&&r.state==='playing')startReload(r,p)});
  socket.on('gloo',()=>{const r=room();if(!r||r.state!=='playing')return;const p=me();if(!p||!p.alive||p.gloo<=0)return;
@@ -79,4 +117,4 @@ setInterval(()=>{for(const r of rooms.values()){
  if(r.state==='playing'&&Date.now()>=r.roundEndsAt){const[a,b]=r.players;
   const winner=a.hp===b.hp?null:(a.hp>b.hp?a:b);if(b&&!winner){} endRound(r,winner,false,'time')}
  if(r.state==='playing'||r.state==='between')io.to(r.code).emit('state',pub(r))}},33);
-const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v6 on',PORT));
+const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v8 on',PORT));
