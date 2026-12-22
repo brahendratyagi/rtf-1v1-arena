@@ -1,7 +1,10 @@
 const express=require('express');const http=require('http');const {Server}=require('socket.io');const path=require('path');
-const app=express();const server=http.createServer(app);const io=new Server(server);
+const app=express();const server=http.createServer(app);// v13 connection fix: ping dheere+timeout lamba (mobile/Railway proxy par galat drop na ho),
+// connectionStateRecovery: 30s ke andar reconnect par wahi socket id/room wapas mil jata hai
+const io=new Server(server,{pingInterval:10000,pingTimeout:30000,transports:['websocket','polling'],
+ connectionStateRecovery:{maxDisconnectionDuration:30000,skipMiddlewares:true}});
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:12}));
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:13}));
 // v12: AWM sniper + scope; headshot sirf bilkul head me lage tab (tight exact zone), body har gun 20-25
 const WEAPONS={
  revolver:{name:'Revolver',dmgMin:23,dmgMax:25,head:200,rate:650,mag:6,reload:1700},
@@ -48,14 +51,16 @@ function depenetrate(p,walls){for(let iter=0;iter<3;iter++){let moved=false;
   if(!moved)break}
  p.x=clamp(p.x,-30,30);p.z=clamp(p.z,-30,30)}
 function newPlayer(id,name,i){return {id,name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30,awm:5},reloadingUntil:0,lastShot:0}}
-function pub(r){return {code:r.code,state:r.state,round:r.round,target:r.target,walls:r.walls,
+const r3=v=>Math.round(v*1000)/1000;
+function pub(r){return {code:r.code,state:r.state,round:r.round,target:r.target,
+ walls:r.walls.map(w=>({x:r3(w.x),z:r3(w.z),yaw:r3(w.yaw),owner:w.owner})),
  timeLeft:r.roundEndsAt?Math.max(0,Math.ceil((r.roundEndsAt-Date.now())/1000)):100,roundEndsAt:r.roundEndsAt||0,serverNow:Date.now(),
- players:r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,score:p.score,hp:p.hp,x:p.x,z:p.z,yaw:p.yaw,alive:p.alive,gloo:p.gloo,glooEquipped:!!p.glooEquipped,crouch:p.crouch,sprinting:p.sprinting,autoRun:!!p.autoRun,stamina:Math.round(p.stamina),weapon:p.weapon,ammo:p.ammo[p.weapon],mag:WEAPONS[p.weapon].mag,reloading:Date.now()<p.reloadingUntil}))}}
+ players:r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,score:p.score,hp:p.hp,x:r3(p.x),z:r3(p.z),yaw:r3(p.yaw),alive:p.alive,gloo:p.gloo,glooEquipped:!!p.glooEquipped,crouch:p.crouch,sprinting:p.sprinting,autoRun:!!p.autoRun,stamina:Math.round(p.stamina),weapon:p.weapon,ammo:p.ammo[p.weapon],mag:WEAPONS[p.weapon].mag,reloading:Date.now()<p.reloadingUntil}))}}
 function emit(r){io.to(r.code).emit('room',pub(r))}
 function clearRoomTimers(r){if(r.countdownIv){clearInterval(r.countdownIv);r.countdownIv=null}
  if(r.betweenTo){clearTimeout(r.betweenTo);r.betweenTo=null}}
 // Match saaf khatm: timers band, score payload me bhej kar lobby reset (freeze nahi hoga)
-function endMatch(r,reason,winner,left){clearRoomTimers(r);
+function endMatch(r,reason,winner,left){clearRoomTimers(r);if(r.graceTo){clearTimeout(r.graceTo);r.graceTo=null}r.players.forEach(p=>p.disconnectedAt=0);
  const scores=r.players.map(p=>({name:p.name,score:p.score}));
  if(left&&!scores.some(x=>x.name===left.name))scores.push({name:left.name,score:left.score});
  r.state='lobby';r.round=1;r.walls=[];r.roundEndsAt=0;
@@ -170,20 +175,15 @@ io.on('connection',socket=>{
   io.to(r.code).emit('shot',{from:p.id,x:p.x,z:p.z,yaw:shotYaw,weapon:p.weapon,ammo:p.ammo[p.weapon]});
   if(p.ammo[p.weapon]<=0)startReload(r,p);
   const dx=t.x-p.x,dz=t.z-p.z,dist=Math.hypot(dx,dz);if(dist>75)return;
-  const fx=-Math.sin(shotYaw),fz=-Math.cos(shotYaw);const dot=clamp((dx*fx+dz*fz)/(dist||1),-1,1);
-  const ang=Math.acos(dot); // crosshair aur bande ke beech horizontal angle
-  // Server hit-zone validate TIGHT EXACT: head box asal me 0.5 chaura x 0.54 uncha hai
-  // (center khade me y=2.3, crouch me y=1.78). Headshot SIRF tab jab goli bilkul usi
-  // box ke andar lage — koi bonus/floor nahi, body ke upar (gardan/kandhe) wali goli body hi manegi.
-  const eyeY=1.62,headY=t.crouch?1.78:2.3,bodyY=t.crouch?0.95:1.32;
-  const headElev=Math.atan2(headY-eyeY,dist),bodyElev=Math.atan2(bodyY-eyeY,dist);
-  const bonus=p.crouch?1.18:1; // crouch = steadier aim (sirf body zone par, head par nahi)
-  const headAng=Math.atan2(0.25,dist); // head ki asal aadhi chaudai
-  const bodyAng=Math.atan2(t.crouch?0.45:0.55,dist)*bonus; // floor nahi: head ke bagal wali goli body bhi na mane
-  const headVert=Math.atan2(0.27,dist); // head ki asal aadhi unchai — upar/neeche near-miss head nahi
-  const bodyVert=Math.atan2(t.crouch?0.55:0.75,dist)*bonus; // body top head ke neeche hi rahe
-  const headshot=ang<headAng&&Math.abs(shotPitch-headElev)<headVert;
-  const bodyHit=ang<bodyAng&&Math.abs(shotPitch-bodyElev)<bodyVert;
+  const fx=-Math.sin(shotYaw),fz=-Math.cos(shotYaw);
+  // v13 HIT ZONE poori body: goli bande ke plane par kahan lagi (side offset + unchai) wahi hisaab.
+  // Pair/baanh/kandha/pet/sir — sab par damage. Headshot SIRF bilkul head box (0.5x0.54) ke andar.
+  const tProj=dx*fx+dz*fz;if(tProj<=0)return;               // banda peeche hai to miss
+  const lat=dx*Math.cos(shotYaw)-dz*Math.sin(shotYaw);       // crosshair se side kitna hata
+  const yHit=1.62+Math.tan(shotPitch)*tProj;                 // bande par goli ki unchai
+  const headY=t.crouch?1.78:2.3;
+  const headshot=Math.abs(lat)<=0.25&&yHit>=headY-0.27&&yHit<=headY+0.27; // exact head hi
+  const bodyHit=Math.abs(lat)<=0.58&&yHit>=-0.05&&yHit<=(t.crouch?2.25:2.75); // poora shareer, pair se baal tak
   if(!headshot&&!bodyHit)return;
   const blocked=shotBlocked(p,t,shotYaw,shotPitch,r.walls); // diwaar/container/gloo ke paar goli nahi
   if(blocked){io.to(r.code).emit('shotBlocked',{from:p.id,x:blocked.x,z:blocked.z,y:blocked.y});return}
@@ -198,26 +198,39 @@ io.on('connection',socket=>{
  socket.on('rejoin',({name,code:c})=>{const r=rooms.get(String(c||'').trim());
   if(!r)return socket.emit('rejoinFail','Room khatm ho gaya hai. Naya room banao ya dost ka naya code dalo.');
   const nm=String(name||'').slice(0,16);
-  const dead=r.players.find(p=>p.name===nm&&!io.sockets.sockets.get(p.id));
-  if(dead){dead.id=socket.id;socket.join(r.code);socket.data.code=r.code;
-   socket.emit('joined',{code:r.code,you:socket.id});emit(r);return}
+  const dead=r.players.find(p=>p.name===nm&&(p.disconnectedAt||!io.sockets.sockets.get(p.id)));
+  if(dead){dead.id=socket.id;dead.disconnectedAt=0;socket.join(r.code);socket.data.code=r.code;
+   if(r.graceTo&&!r.players.some(p=>p.disconnectedAt)){clearTimeout(r.graceTo);r.graceTo=null;
+    if(r.pausedAt&&r.roundEndsAt){r.roundEndsAt+=Date.now()-r.pausedAt;r.pausedAt=0}} // round timer wahi se aage
+   socket.emit('joined',{code:r.code,you:socket.id});emit(r);
+   io.to(r.code).emit('oppBack',{name:dead.name});return}
   if(r.players.length<2&&r.state==='lobby'){r.players.push(newPlayer(socket.id,name,r.players.length));
    socket.join(r.code);socket.data.code=r.code;socket.emit('joined',{code:r.code,you:socket.id});emit(r);return}
   socket.emit('rejoinFail','Purane room me wapas nahi ja paye. Naya room banao ya dost ka naya code dalo.')});
  socket.on('disconnect',()=>{const r=room();if(!r)return;const was=r.state;const left=r.players.find(p=>p.id===socket.id);
-  r.players=r.players.filter(p=>p.id!==socket.id);
-  if(!r.players.length){clearRoomTimers(r);rooms.delete(r.code);return}
-  if(was==='lobby'){r.players.forEach(p=>p.ready=false);io.to(r.code).emit('err','Dost room chhod gaya.');emit(r)}
-  else endMatch(r,'disconnect',r.players[0],left)}); // playing/countdown/between/finished: saaf end, freeze nahi
+  if(was==='lobby'||was==='finished'){r.players=r.players.filter(p=>p.id!==socket.id);
+   if(!r.players.length){clearRoomTimers(r);rooms.delete(r.code);return}
+   r.players.forEach(p=>p.ready=false);io.to(r.code).emit('err','Dost room chhod gaya.');emit(r);return}
+  // v13: match ke beech connection gire to seat 25s rakho — reconnect par wahi match resume,
+  // turant endMatch nahi (pehle yahi wajah thi: chhota drop = match khatm + rejoin fail)
+  if(left){left.disconnectedAt=Date.now();left.autoRun=false;left.sprinting=false}
+  if(!r.pausedAt)r.pausedAt=Date.now(); // round timer pause
+  io.to(r.code).emit('oppGone',{name:left?left.name:'Dost',grace:25});emit(r);
+  if(r.graceTo)clearTimeout(r.graceTo);
+  r.graceTo=setTimeout(()=>{r.graceTo=null;if(rooms.get(r.code)!==r)return;
+   const gone=r.players.find(p=>p.disconnectedAt);if(!gone)return;
+   r.players=r.players.filter(p=>p!==gone);r.pausedAt=0;
+   if(!r.players.length){clearRoomTimers(r);rooms.delete(r.code);return}
+   endMatch(r,'disconnect',r.players[0],gone)},25000)});
 });
 let tickN=0;
 setInterval(()=>{tickN++;for(const r of rooms.values()){try{
  if((r.state==='playing'||r.state==='between'||r.state==='countdown')&&r.players.length<2){
   endMatch(r,'disconnect',r.players[0]);continue}
- if(r.state==='playing'&&Date.now()>=r.roundEndsAt){const[a,b]=r.players;
+ if(r.state==='playing'&&!r.pausedAt&&Date.now()>=r.roundEndsAt){const[a,b]=r.players;
   const winner=a.hp===b.hp?null:(a.hp>b.hp?a:b);endRound(r,winner,false,'time')}
  // active match me 33ms state, lobby/finished me 500ms heartbeat — client freeze pakad sake
- if(r.state==='playing'||r.state==='between'||r.state==='countdown'||tickN%15===0)
+ if(r.state==='playing'||r.state==='between'||r.state==='countdown'||tickN%10===0)
   io.to(r.code).emit('state',pub(r));
- }catch(e){console.error('room tick error',r.code,e)}}},33);
-const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v12 on',PORT));
+ }catch(e){console.error('room tick error',r.code,e)}}},50); // v13: state 20Hz (pehle 30Hz) — mobile net par halka
+const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v13 on',PORT));
