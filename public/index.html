@@ -39,6 +39,8 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 #jump{right:42px;bottom:172px;width:74px;height:74px;background:rgba(74,222,128,.78);font-size:14px}
 #crouch{right:128px;bottom:150px;width:74px;height:74px;background:rgba(167,139,250,.82);font-size:13px}
 #crouch.on{outline:4px solid #fff}
+#gloo.on{outline:5px solid #fff;background:rgba(125,211,252,.98);transform:scale(1.08)}
+#fire.on{outline:5px solid #fff}
 #reloadBtn{right:214px;bottom:126px;width:64px;height:64px;background:rgba(251,191,36,.85);color:#111;font-size:13px}
 #speedBtn{left:182px;bottom:44px;width:88px;height:88px;background:rgba(245,158,11,.88);font-size:16px;color:#111}
 #speedBtn.on{outline:5px solid #fff;background:#fbbf24;transform:scale(1.07)}
@@ -64,7 +66,6 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
  #lobby button{width:100%;margin:8px 0;padding:16px 22px}
  #lobby input{padding:15px;font-size:17px}
  .code{font-size:40px}}
-#fireL{left:29vmin;bottom:6vmin;width:15vmin;height:15vmin;background:rgba(239,68,68,.72);font-size:2.6vmin}
 @media(orientation:landscape){
  #minimap{width:21vmin;height:21vmin;left:2vmin;top:2vmin;border-radius:2vmin}
  #killfeed{top:25vmin;left:2vmin;font-size:2.2vmin}
@@ -95,7 +96,7 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
 <button id="join" class="alt">Room Join Karo</button>
 <div id="roomBox" style="display:none"><div>Room Code dost ko bhejo:</div><div class="code" id="roomCode"></div><div id="players"></div>
-<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill, body par 20-25 damage.</div></div>
+<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill, body par 20-25 damage. FIRE dabaye hue upar/side drag karo = aim usi ke saath ghumega (drag headshot). GLOO pehle dabao = hath me aayega, phir FIRE dabao to lag jayega.</div></div>
 <div id="msg"></div></div></div>
 
 <div id="game"><canvas id="cv"></canvas><div id="speedFx"></div><div id="hurtFx"></div><div id="cross"></div>
@@ -108,7 +109,6 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 <div id="joy"><div id="stick"></div></div>
 <div id="healthBox"><div id="healthNum">200 / 200</div><div id="healthBarBg"><div id="healthBar"></div></div><div id="stamBg"><div id="stamBar"></div></div></div>
 <button class="btn" id="speedBtn">⚡<br>AUTO<br>RUN</button>
-<button class="btn" id="fireL">FIRE</button>
 <button class="btn" id="gloo">GLOO<br><span id="glooN">3</span></button>
 <button class="btn" id="reloadBtn">RELOAD</button>
 <button class="btn" id="crouch">CROUCH</button>
@@ -121,7 +121,10 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 <script>
 const s=io();let you=null,room=null,state=null,yaw=0,pitch=0.12,keys={},joy={dx:0,dy:0},firing=false,sens=185,jumpY=0,jumpV=0,crouch=false,myWeapon='rifle',lastShotAt=0;
 let autoRun=false,sprinting=false,shake=0,hurtFx=0,stepTimer=0,moveMag=0;
+let glooEquipped=false,lastGlooToggleAt=0,glooPreview=null;
 let timerEndsAtLocal=0,timerState='lobby';
+let lastStateAt=Date.now(),lastSyncAt=0,lastReconnectAt=0,lastAutoRunToggleAt=0;
+let myName='',myCode='',everConnected=false,matchEnded=false,finishedKey='';
 const $=id=>document.getElementById(id);
 const WEAPON_LABEL={revolver:'Revolver',pistol:'Pistol',rifle:'Rifle'};
 // client prediction (apni position) + opponent interpolation buffer
@@ -148,24 +151,55 @@ function reloadSound(){noiseBurst(0.07,3200,0.35,'highpass');setTimeout(()=>nois
 function emptySound(){tone(1400,0.05,0.25,'square')}
 function stepSound(fast){noiseBurst(0.07,fast?520:380,fast?0.20:0.11)}
 // ---------- LOBBY ----------
-$('create').onclick=()=>{audio();s.emit('create',{name:$('name').value||'Player 1'})};
-$('join').onclick=()=>{audio();s.emit('join',{name:$('name').value||'Player 2',code:$('joinCode').value})};
+$('create').onclick=()=>{audio();myName=$('name').value||'Player 1';s.emit('create',{name:myName})};
+$('join').onclick=()=>{audio();myName=$('name').value||'Player 2';s.emit('join',{name:myName,code:$('joinCode').value})};
 $('readyBtn').onclick=()=>s.emit('ready');
-$('rematch').onclick=()=>{$('rematch').style.display='none';$('banner').textContent='';document.body.classList.remove('in-game');$('game').style.display='none';$('lobby').style.display='flex';localPos=null;oppBuf=[];s.emit('rematch')};
+$('rematch').onclick=()=>{matchEnded=false;finishedKey='';$('rematch').style.display='none';$('banner').textContent='';document.body.classList.remove('in-game');$('game').style.display='none';$('lobby').style.display='flex';localPos=null;oppBuf=[];s.emit('rematch')};
 $('sensRange').oninput=e=>{sens=+e.target.value;$('sensVal').textContent=sens};
 document.querySelectorAll('.wepBtns button').forEach(b=>b.onclick=()=>switchWeapon(b.dataset.wep));
 function setWeaponUI(w){myWeapon=w;document.querySelectorAll('.wepBtns button').forEach(b=>b.classList.toggle('on',b.dataset.wep===w));
  $('weaponName').textContent=WEAPON_LABEL[w]}
-function switchWeapon(w){setWeaponUI(w);lastShotAt=0;s.emit('switch',{weapon:w});noiseBurst(0.06,2800,0.3,'highpass')}
-s.on('joined',d=>{you=d.you;$('roomBox').style.display='block';$('roomCode').textContent=d.code;$('msg').textContent=''});
-s.on('err',m=>$('msg').textContent=m);
-s.on('room',r=>{room=r;state=r;onState(r,true);
+function switchWeapon(w){if(glooEquipped)setGlooEquipped(false);setWeaponUI(w);lastShotAt=0;s.emit('switch',{weapon:w});noiseBurst(0.06,2800,0.3,'highpass')}
+function feedMsg(t){const div=document.createElement('div');div.textContent=t;const kf=$('killfeed');
+ kf.prepend(div);while(kf.children.length>4)kf.lastChild.remove();setTimeout(()=>div.remove(),8000)}
+function showMatchEnd(title,sub){if(matchEnded)return;matchEnded=true;firing=false;setAutoRun(false);setGlooEquipped(false,true);
+ $('banner').className='';$('banner').textContent=title;$('timerLine').textContent='--:--';
+ if(sub)feedMsg(sub);
+ $('rematch').textContent='Lobby Me Jao — Phir Se Khelo';$('rematch').style.display='block'}
+function goLobbyClean(msg){matchEnded=false;finishedKey='';firing=false;setAutoRun(false);
+ document.body.classList.remove('in-game');$('game').style.display='none';$('lobby').style.display='flex';
+ $('banner').textContent='';$('rematch').style.display='none';$('roomBox').style.display='none';
+ localPos=null;oppBuf=[];state=null;room=null;you=null;myCode='';$('msg').textContent=msg||''}
+s.on('joined',d=>{you=d.you;myCode=d.code;matchEnded=false;lastStateAt=Date.now();
+ $('roomBox').style.display='block';$('roomCode').textContent=d.code;$('msg').textContent=''});
+s.on('err',m=>{$('msg').textContent=m;if($('game').style.display==='block')feedMsg(m)});
+s.on('matchEnd',d=>{lastStateAt=Date.now();
+ const sc=(d.scores||[]).map(x=>x.name+' '+x.score).join(' — ');
+ if($('game').style.display==='block')
+  showMatchEnd(d.reason==='disconnect'?'DOST CHALA GAYA':'MATCH KHATM',
+   (d.reason==='disconnect'?'Dost disconnect ho gaya, match khatm. ':'Match khatm. ')+(sc?'Score: '+sc:''));
+ else $('msg').textContent='Dost room chhod gaya.'});
+s.on('disconnect',()=>{firing=false;setAutoRun(false);
+ if($('game').style.display==='block'&&!matchEnded){$('banner').className='defeat';
+  $('banner').textContent='CONNECTION GAYA…';feedMsg('Net atak gaya, dobara jud raha hai…')}});
+s.on('connect',()=>{lastStateAt=Date.now();
+ if(everConnected&&myCode)s.emit('rejoin',{name:myName,code:myCode});everConnected=true});
+s.on('rejoinFail',m=>goLobbyClean(m));
+s.on('syncFail',()=>{if(myCode)s.emit('rejoin',{name:myName,code:myCode});
+ else goLobbyClean('Room khatm ho gaya hai. Naya room banao.')});
+s.on('room',r=>{room=r;state=r;lastStateAt=Date.now();onState(r,true);
  $('players').innerHTML=r.players.map(p=>'<div class="player"><span>'+p.name+'</span><span class="'+(p.ready?'ready':'wait')+'">'+(p.ready?'READY':'WAIT')+'</span></div>').join('')+(r.players.length<2?'<div class="player"><span>Khali seat</span><span class="wait">Dost ka intezaar…</span></div>':'');
- if(r.state==='playing'||r.state==='countdown')startGame();
- if(r.state==='finished'){const w=r.players.reduce((a,b)=>a.score>b.score?a:b);const win=w.id===you;
-  $('banner').textContent=win?'VICTORY':'DEFEAT';$('banner').className=win?'':'defeat';$('rematch').style.display='block';
-  if(win){tone(660,0.25,0.5,'square');setTimeout(()=>tone(880,0.35,0.5,'square'),220)}}});
-s.on('count',n=>{startGame();$('banner').className='';$('banner').textContent=n>0?n:'GO!';tone(n>0?440:880,0.18,0.4,'square');if(n===0)setTimeout(()=>$('banner').textContent='',700)});
+ if(r.state==='playing'||r.state==='countdown'||r.state==='between'){
+  matchEnded=false;finishedKey='';$('rematch').style.display='none';startGame()}
+ if(r.state==='lobby'&&$('game').style.display==='block'&&!matchEnded)
+  showMatchEnd('MATCH KHATM','Match khatm ho gaya. Lobby me ja kar phir se khelo.');
+ if(r.state==='finished'&&r.players.length){const w=r.players.reduce((a,b)=>a.score>b.score?a:b);const win=w.id===you;
+  const key=r.code+'_'+r.players.map(p=>p.name+p.score).join('_');
+  $('banner').textContent=win?'VICTORY':'DEFEAT';$('banner').className=win?'':'defeat';
+  $('rematch').textContent='Phir Se Khelo';$('rematch').style.display='block';matchEnded=true;
+  if(win&&finishedKey!==key){finishedKey=key;tone(660,0.25,0.5,'square');
+   setTimeout(()=>tone(880,0.35,0.5,'square'),220)}}});
+s.on('count',n=>{lastStateAt=Date.now();matchEnded=false;startGame();$('banner').className='';$('banner').textContent=n>0?n:'GO!';tone(n>0?440:880,0.18,0.4,'square');if(n===0)setTimeout(()=>$('banner').textContent='',700)});
 s.on('roundEnd',d=>{if(room&&room.state==='finished')return;$('banner').className='';
  $('banner').textContent=d.winner?((d.headshot?'HEADSHOT! ':'')+d.winner+' ROUND JEETA'):'DRAW';
  setTimeout(()=>{if(room&&room.state!=='finished')$('banner').textContent=''},2100)});
@@ -178,18 +212,24 @@ s.on('shot',d=>{if(d.from===you)return;const me=state&&state.players.find(p=>p.i
 s.on('hit',d=>{spawnSparks(d.x,d.headshot?2.3:1.3,d.z,d.headshot?0xff5252:0xffc46b);
  if(d.target!==you){hitSound(d.headshot);$('hitmark').textContent=(d.headshot?'🎯 HEADSHOT ':'✕ ')+'-'+d.dmg;setTimeout(()=>$('hitmark').textContent='',650)}
  else{hurtSound();hurtFx=1;shake=Math.max(shake,0.16);$('hitmark').textContent='-'+d.dmg;setTimeout(()=>$('hitmark').textContent='',500)}});
+s.on('glooEquipped',d=>{if(d.id===you)setGlooEquipped(!!d.equipped,true)});
+s.on('shotBlocked',d=>{spawnSparks(d.x,Math.max(0.4,Math.min(3,d.y||1.4)),d.z,0xd6dde8)}); // goli diwaar/container/gloo par lagi
 s.on('glooPlaced',d=>{const me=state&&state.players.find(p=>p.id===you);const dist=me?Math.hypot(d.x-me.x,d.z-me.z):0;glooSound(d.id===you?1:Math.max(0.15,1-dist/55))});
 s.on('reloadStart',d=>{if(d.id===you)reloadSound()});
-s.on('state',st=>{state=st;room=st;onState(st,false)});
+s.on('state',st=>{state=st;room=st;lastStateAt=Date.now();onState(st,false)});
 function onState(st,hard){const me=st.players.find(p=>p.id===you),op=st.players.find(p=>p.id!==you);
  if(st.roundEndsAt){const skew=st.serverNow?(Date.now()-st.serverNow):0;timerEndsAtLocal=st.roundEndsAt+skew}
  timerState=st.state;
  const respawn=me&&st.state==='playing'&&(st.round!==lastRoundSeen||!localPos||Math.hypot(me.x-localPos.x,me.z-localPos.z)>6);
- if(respawn){setAutoRun(false);localPos={x:me.x,z:me.z};yaw=me.yaw;pitch=0.12;camPos=null;lookPos=null;oppBuf=[];jumpY=0;jumpV=0}
+ if(respawn){setAutoRun(false);setGlooEquipped(false,true);localPos={x:me.x,z:me.z};yaw=me.yaw;pitch=0.12;camPos=null;lookPos=null;oppBuf=[];jumpY=0;jumpV=0}
  if(me){if(!localPos||hard&&st.state!=='playing'||st.round!==lastRoundSeen&&st.state==='playing'){localPos={x:me.x,z:me.z}}
   else{const dx=me.x-localPos.x,dz=me.z-localPos.z,d=Math.hypot(dx,dz);
    if(d>2.2){localPos.x=me.x;localPos.z=me.z}else{localPos.x+=dx*0.22;localPos.z+=dz*0.22}}}
  if(st.state==='playing')lastRoundSeen=st.round;
+ // AUTO-RUN button ka rang server state se sync (fire par server band karta hai to rang bhi band)
+ if(me){if(st.state!=='playing'||!me.alive){if(autoRun)setAutoRun(false)}
+  else if(Date.now()-lastAutoRunToggleAt>450&&autoRun!==!!me.autoRun)setAutoRun(!!me.autoRun,true)}
+ if(me&&Date.now()-lastGlooToggleAt>450&&glooEquipped!==!!me.glooEquipped)setGlooEquipped(!!me.glooEquipped,true)
  if(op){oppBuf.push({t:performance.now(),x:op.x,z:op.z,yaw:op.yaw,crouch:op.crouch,alive:op.alive,sprinting:op.sprinting});
   while(oppBuf.length>2&&oppBuf[1].t<performance.now()-220)oppBuf.shift()}
  syncScene()}
@@ -287,6 +327,9 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
  // center tower crates stack
  [[0,0,0],[0,0,1]].forEach(a=>{const m=new THREE.Mesh(boxGeo(2.4,2.4,2.4),crateMat);m.position.set(a[0],1.2+a[2]*2.42,a[1]);m.castShadow=true;m.receiveShadow=true;scene.add(m)});
  colliders.push({x:0,z:0,hw:1.2,hd:1.2,h:4.9});
+ glooPreview=new THREE.Mesh(boxGeo(5.2,3.1,0.4),new THREE.MeshLambertMaterial({color:0x7dd3fc,transparent:true,opacity:0.32,depthWrite:false}));
+ glooPreview.add(new THREE.LineSegments(new THREE.EdgesGeometry(glooPreview.geometry),new THREE.LineBasicMaterial({color:0xffffff})));
+ glooPreview.visible=false;scene.add(glooPreview); // gloo hath me ho to dikhe kahan lagega
  clock=new THREE.Clock();resize();addEventListener('resize',resize);requestAnimationFrame(loop)}
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 // ---------- CHARACTER (behtar proportions, joints) ----------
@@ -351,9 +394,9 @@ function drawPlate(mesh,name,hp,show){const parts=mesh.userData.parts;if(!parts|
  g.fillStyle='#fff';g.font='800 13px Arial';g.fillText(Math.max(0,hp)+' HP',128,49);
  parts.plate.material.map.needsUpdate=true}
 // ---------- FX ----------
-function spawnTracer(x,y,z,dirYaw,color){if(!scene)return;
+function spawnTracer(x,y,z,dirYaw,color,len){if(!scene)return;len=len||38;
  const fx=-Math.sin(dirYaw),fz=-Math.cos(dirYaw);
- const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x+fx*0.8,y,z+fz*0.8),new THREE.Vector3(x+fx*38,y-0.4,z+fz*38)]);
+ const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x+fx*0.8,y,z+fz*0.8),new THREE.Vector3(x+fx*len,y-0.4*(len/38),z+fz*len)]);
  const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:color||0xffe08a,transparent:true,opacity:0.95}));
  scene.add(line);tracers.push({m:line,life:0.09})}
 const flashTex=()=>canvasTexture((g,w,h)=>{const gr=g.createRadialGradient(64,64,2,64,64,62);
@@ -425,7 +468,7 @@ function drawMinimap(){if(!state)return;const c=$('minimap').getContext('2d');co
   c.beginPath();c.arc(x,y,p.id===you?9:8,0,7);c.fillStyle=p.id===you?'#38bdf8':'#ef4444';c.fill();
   c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
   const a=p.id===you?yaw:p.yaw;c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.sin(a)*17,y-Math.cos(a)*17);c.strokeStyle='#ffd54a';c.stroke()})}
-function updateTimer(){let t;
+function updateTimer(){if(matchEnded){$('timerLine').textContent='--:--';return}let t;
  if(timerEndsAtLocal&&(timerState==='playing'||timerState==='countdown'))t=Math.max(0,Math.ceil((timerEndsAtLocal-Date.now())/1000));
  else t=state?state.timeLeft:100;
  if(t>100)t=100;
@@ -474,7 +517,14 @@ function oppInterpolated(){if(!oppBuf.length)return null;const rt=performance.no
    return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,yaw:a.yaw+dy*f,crouch:b.crouch,alive:b.alive,sprinting:b.sprinting,
     speed:Math.hypot(b.x-a.x,b.z-a.z)/Math.max(0.016,(b.t-a.t)/1000)}}}
  const last=oppBuf[oppBuf.length-1];return Object.assign({speed:0},last)}
-function wallBetween(x1,z1,x2,z2){if(!state||!state.walls)return false;
+function wallBetween(x1,z1,x2,z2){ // container/crate/diwaar/gloo beech me ho to aim assist bhi nahi
+ for(const c of colliders){if(c.h<1.6)continue;
+  let sMin=0,sMax=1;const dx=x2-x1,dz=z2-z1;let ok=true;
+  const slab=(o,d,lo,hi)=>{if(Math.abs(d)<1e-9)return o>=lo&&o<=hi;
+   let a=(lo-o)/d,b=(hi-o)/d;if(a>b){const tt=a;a=b;b=tt}
+   sMin=Math.max(sMin,a);sMax=Math.min(sMax,b);return sMin<=sMax};
+  if(slab(x1,dx,c.x-c.hw,c.x+c.hw)&&slab(z1,dz,c.z-c.hd,c.z+c.hd)&&sMax>0.03&&sMin<0.97)return true}
+ if(!state||!state.walls)return false;
  for(const w of state.walls){const wx=Math.cos(w.yaw),wz=-Math.sin(w.yaw);
   const ax=w.x-wx*2.6,az=w.z-wz*2.6,bx=w.x+wx*2.6,bz=w.z+wz*2.6;
   const d=(x2-x1)*(bz-az)-(z2-z1)*(bx-ax);if(!d)continue;
@@ -494,23 +544,25 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
  const op=state.players.find(p=>p.id!==you),oi=oppInterpolated();
  if(op&&oi&&playerMeshes[op.id]){const m=playerMeshes[op.id];m.visible=oi.alive&&op.alive;
   m.position.set(oi.x,0,oi.z);m.rotation.y=oi.yaw;animateChar(m,oi.speed||0,oi.crouch,oi.sprinting,t)}
- // AIM ASSIST: crosshair bande ke paas ho to aim halka chipke, head ki taraf halka sa (zyada strong nahi)
+ // AIM ASSIST (balanced): sir par apne aap NAHI jata, sirf side se bande ke paas chipakta hai
  let aimOn=false;
  if(op&&oi&&op.alive&&me.alive&&state.state==='playing'&&localPos){
   const dx=oi.x-localPos.x,dz=oi.z-localPos.z,dist=Math.hypot(dx,dz);
   if(dist>1.2&&dist<52&&!wallBetween(localPos.x,localPos.z,oi.x,oi.z)){
    const wantYaw=Math.atan2(-dx,-dz);let dy=wantYaw-yaw;
    while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
-   const headElev=Math.atan2((oi.crouch?1.78:2.3)-1.62,dist);
-   const wantPitch=0.12-headElev/0.9; // pitch var ulta hai: kam pitch = aim upar
-   if(Math.abs(dy)<0.14){aimOn=Math.abs(dy)<0.035&&Math.abs(pitch-wantPitch)<0.09;
-    const pull=Math.min(1,dt*2.0)*(1-Math.abs(dy)/0.14*0.55); // paas aane par chipak badhe, par halka hi
-    yaw+=dy*pull;pitch+=(wantPitch-pitch)*Math.min(1,dt*1.35);
-    pitch=Math.max(-0.45,Math.min(0.75,pitch))}}}
+   // Pitch/sir ki taraf bilkul NAHI khinchta — headshot player ke apne drag se hi lagega.
+   // Sirf yaw (side) me bande ke paas achha chipakta hai taaki drag headshot smooth lage.
+   if(Math.abs(dy)<0.12){aimOn=Math.abs(dy)<0.03;
+    const near=1-Math.abs(dy)/0.12; // jitna paas, utna chipak
+    yaw+=dy*Math.min(1,dt*(1.2+3.2*near*near))}}}
  $('cross').classList.toggle('on',aimOn);
  // footsteps
  if(moveMag>0.25&&state.state==='playing'){stepTimer-=dt*(sprinting?1.55:1);
   if(stepTimer<=0){stepSound(sprinting);stepTimer=0.36}}
+ if(glooPreview){const show=glooEquipped&&me.alive&&state.state==='playing';
+  glooPreview.visible=!!show;
+  if(show){glooPreview.position.set(localPos.x-Math.sin(yaw)*2.4,1.55,localPos.z-Math.cos(yaw)*2.4);glooPreview.rotation.y=yaw}}
  // camera: smooth lerp + collision + sprint FOV + shake
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  const dist=sprinting?7.0:6.4;
@@ -541,7 +593,7 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift'&&!e.repeat)setAutoRun(!autoRun);
  if(e.key==='1')switchWeapon('revolver');if(e.key==='2')switchWeapon('pistol');if(e.key==='3')switchWeapon('rifle');
  if(e.key.toLowerCase()==='r')doReload();if(e.key.toLowerCase()==='c')toggleCrouch();
- if(e.key.toLowerCase()==='g')s.emit('gloo');if(e.key===' '&&jumpY===0)jumpV=0.17;if(e.key.toLowerCase()==='f')tryShoot()});
+ if(e.key.toLowerCase()==='g')toggleGloo();if(e.key===' '&&jumpY===0)jumpV=0.17;if(e.key.toLowerCase()==='f')tryShoot()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function doReload(){s.emit('reload')}
 function toggleCrouch(){crouch=!crouch;$('crouch').classList.toggle('on',crouch);if(crouch&&autoRun)setAutoRun(false)}
@@ -561,11 +613,33 @@ function holdBtn(id,on,off){const el=$(id);let pid=null;
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pid=e.pointerId;try{el.setPointerCapture(pid)}catch(_){}on()});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{if(pid!==null&&e.pointerId!==undefined&&e.pointerId!==pid)return;pid=null;off&&off()}))}
 document.addEventListener('contextmenu',e=>{if($('game').style.display==='block')e.preventDefault()});
-holdBtn('fire',()=>{firing=true;tryShoot()},()=>firing=false);
-function setAutoRun(v){autoRun=!!v;$('speedBtn').classList.toggle('on',autoRun);if(autoRun&&crouch)toggleCrouch()}
+// FIRE dabaye hue upar/side drag = aim/screen usi ke saath ghume (drag headshot), fire chalta rahe
+let fireId=null,fireLastX=0,fireLastY=0;
+const fireEl=$('fire');
+fireEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+ fireId=e.pointerId;fireLastX=e.clientX;fireLastY=e.clientY;
+ try{fireEl.setPointerCapture(fireId)}catch(_){}
+ firing=true;fireEl.classList.add('on');if(autoRun)setAutoRun(false);tryShoot()});
+fireEl.addEventListener('pointermove',e=>{if(e.pointerId!==fireId)return;e.preventDefault();
+ const k=sens/100000;
+ yaw-=(e.clientX-fireLastX)*k*10;pitch+=(e.clientY-fireLastY)*k*6;
+ pitch=Math.max(-0.45,Math.min(0.75,pitch));fireLastX=e.clientX;fireLastY=e.clientY});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>fireEl.addEventListener(ev,e=>{
+ if(fireId!==null&&e.pointerId!==undefined&&e.pointerId!==fireId)return;
+ fireId=null;firing=false;fireEl.classList.remove('on')}));
+function setGlooEquipped(v,fromServer){glooEquipped=!!v;if(!fromServer)lastGlooToggleAt=Date.now();
+ $('gloo').classList.toggle('on',glooEquipped);
+ if(glooPreview&&!glooEquipped)glooPreview.visible=false}
+function toggleGloo(){const me=state&&state.players.find(p=>p.id===you);
+ if(!state||state.state!=='playing'||!me||!me.alive)return;
+ if(!glooEquipped&&me.gloo<=0){feedMsg('Gloo khatm ho gaya');return}
+ setGlooEquipped(!glooEquipped);tone(glooEquipped?980:520,0.09,0.3,'sine');
+ if(glooEquipped)feedMsg('🧊 Gloo hath me hai — FIRE dabao to yahi lag jayega, GLOO dobara = cancel');
+ s.emit('glooEquip')}
+function setAutoRun(v,fromServer){autoRun=!!v;if(!fromServer)lastAutoRunToggleAt=Date.now();
+ $('speedBtn').classList.toggle('on',autoRun);if(autoRun&&crouch)toggleCrouch()}
 $('speedBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setAutoRun(!autoRun);tone(autoRun?880:440,0.1,0.3,'square')});
-holdBtn('fireL',()=>{firing=true;tryShoot()},()=>firing=false);
-$('gloo').addEventListener('pointerdown',e=>{e.preventDefault();s.emit('gloo')});
+$('gloo').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleGloo()});
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(jumpY===0)jumpV=0.17});
 $('crouch').addEventListener('pointerdown',e=>{e.preventDefault();toggleCrouch()});
 $('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();doReload()});
@@ -602,7 +676,7 @@ function moveCollide(p,mx,mz,walls){depenetrateC(p,walls);
   const nz=clampN(p.z+sz,-30,30);if(!hitsAnyC(p.x,nz,walls))p.z=nz}
  depenetrateC(p,walls)}
 const FIRE_RATE={revolver:650,pistol:260,rifle:115};
-setInterval(()=>{if(!state||state.state!=='playing')return;
+setInterval(()=>{if(!state||state.state!=='playing'){moveMag=0;sprinting=false;return}
  let f=-joy.dy,r=joy.dx;if(keys['w'])f+=1;if(keys['s'])f-=1;if(keys['a'])r-=1;if(keys['d'])r+=1;
  if(autoRun&&joy.dy>0.45)setAutoRun(false); // joystick peeche = auto-run band
  if(autoRun){f=1;r=0}
@@ -617,14 +691,38 @@ setInterval(()=>{if(!state||state.state!=='playing')return;
   moveCollide(localPos,dx*step,dz*step,state.walls||[])}
  s.emit('move',{dx,dz,yaw,crouch,sprint:sprinting,autoRun});
  if(firing)tryShoot()},33);
+// FREEZE WATCHDOG: server state aana band ho jaye to pehle sync, phir reconnect+rejoin
+setInterval(()=>{if($('game').style.display!=='block'||!state||matchEnded)return;
+ if(!['playing','between','countdown'].includes(state.state))return;
+ const age=Date.now()-lastStateAt,now=Date.now();
+ if(age>2500&&now-lastSyncAt>2000){lastSyncAt=now;feedMsg('⚠ Connection atak gaya — resync kar raha hun…');s.emit('sync')}
+ if(age>7000&&now-lastReconnectAt>12000){lastReconnectAt=now;
+  $('banner').className='defeat';$('banner').textContent='RECONNECT…';
+  s.disconnect();setTimeout(()=>s.connect(),350)}},500);
 function aimElevation(){return (0.12-pitch)*0.9} // pitch var se asli elevation (server head/body zone ke liye)
+function tracerLen(){if(!localPos)return 38; // tracer bhi diwaar/container/gloo par ruk jaye
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let best=38;
+ const o=[localPos.x,1.5,localPos.z],d=[fx*38,0,fz*38];
+ for(const c of colliders){if(c.h<1.6)continue;
+  const t=segBoxT(o,d,[c.x-c.hw,0,c.z-c.hd],[c.x+c.hw,c.h,c.z+c.hd]);
+  if(t!==null&&t>0.01)best=Math.min(best,t*38)}
+ if(state)for(const w of state.walls){
+  const ax=Math.cos(w.yaw),az=-Math.sin(w.yaw),nx=-Math.sin(w.yaw),nz=-Math.cos(w.yaw);
+  const hx=localPos.x-w.x,hz=localPos.z-w.z;
+  const lo=[hx*ax+hz*az,1.5,hx*nx+hz*nz],ld=[d[0]*ax+d[2]*az,0,d[0]*nx+d[2]*nz];
+  const t=segBoxT(lo,ld,[-2.6,0,-0.2],[2.6,3.1,0.2]);
+  if(t!==null&&t>0.01)best=Math.min(best,t*38)}
+ return Math.max(1,best)}
 function tryShoot(){if(!state||state.state!=='playing')return;
+ if(autoRun)setAutoRun(false); // fire dabate hi auto-run + button rang band, shot lage ya na lage
  const me=state.players.find(p=>p.id===you);if(!me||!me.alive)return;
+ if(glooEquipped){setGlooEquipped(false);firing=false; // FIRE = gloo lagao, goli nahi; chhod kar dobara dabane par fire hoga
+  s.emit('shoot',{yaw,pitch:aimElevation()});return}
  const now=Date.now();
  if(me.ammo<=0&&!me.reloading){if(now-lastShotAt>400){emptySound();lastShotAt=now;if(autoRun)setAutoRun(false);s.emit('shoot',{yaw,pitch:aimElevation()})}return}
  if(now-lastShotAt>=FIRE_RATE[myWeapon]){lastShotAt=now;gunSound(myWeapon,1);
   if(autoRun)setAutoRun(false); // fire karte hi auto-run band
   shake=Math.max(shake,myWeapon==='revolver'?0.09:0.045);
-  if(localPos){spawnTracer(localPos.x,1.5,localPos.z,yaw);spawnFlash(localPos.x,1.5,localPos.z,yaw)}
+  if(localPos){spawnTracer(localPos.x,1.5,localPos.z,yaw,null,tracerLen());spawnFlash(localPos.x,1.5,localPos.z,yaw)}
   s.emit('shoot',{yaw,pitch:aimElevation()})}}
 </script></body></html>
