@@ -271,7 +271,8 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
   ramp.position.set(a[0],1.25,a[1]);ramp.rotation.z=a[2]>0?0.42:-0.42;ramp.castShadow=true;ramp.receiveShadow=true;scene.add(ramp);
   const plat=new THREE.Mesh(boxGeo(5,2.5,4),mat(0x707882));plat.position.set(a[0]+(a[2]>0?-4.4:4.4),1.25,a[1]);
   plat.castShadow=true;plat.receiveShadow=true;scene.add(plat);
-  colliders.push({x:a[0]+(a[2]>0?-4.4:4.4),z:a[1],hw:2.5,hd:2,h:2.5})});
+  colliders.push({x:a[0]+(a[2]>0?-4.4:4.4),z:a[1],hw:2.5,hd:2,h:2.5});
+  colliders.push({x:a[0],z:a[1],hw:2.5,hd:3.5,h:2.5})}); // ramp bhi solid — uske andar clip nahi hoga
  [[-4,-16],[4,16],[-4,16],[4,-16]].forEach(a=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,1.9,16),mat(0x31517d));
   b.position.set(a[0],0.95,a[1]);b.castShadow=true;scene.add(b);colliders.push({x:a[0],z:a[1],hw:0.75,hd:0.75,h:1.9})});
  
@@ -413,14 +414,32 @@ function animateChar(mesh,speed,crouching,isSprint,t){const parts=mesh.userData.
  parts.armL.rotation.x=-0.85-swing*0.55;
  parts.body.position.y=(crouching?-0.52:0)+Math.abs(Math.sin(t*(isSprint?13:9.5)))*0.07*run;
  parts.body.rotation.x=(crouching?0.34:0)+(isSprint?0.16:0.05*run)}
-function camCollide(head,desired){ // camera container/wall ke andar na ghuse
- let best=1;const dir=new THREE.Vector3().subVectors(desired,head);
- for(let i=1;i<=14;i++){const f=i/14;const px=head.x+dir.x*f,py=head.y+dir.y*f,pz=head.z+dir.z*f;
-  let inside=false;
-  for(const c of colliders){if(py<c.h+0.25&&Math.abs(px-c.x)<c.hw+0.35&&Math.abs(pz-c.z)<c.hd+0.35){inside=true;break}}
-  if(!inside&&state)for(const w of state.walls){if(py<3.3&&Math.hypot(px-w.x,pz-w.z)<1.15){inside=true;break}}
-  if(inside){best=Math.max(0.12,(i-1)/14);break}}
+// Segment vs box (slab method): ray head->desired kisi box me ghusti hai to entry fraction, warna null
+function segBoxT(o,d,lo,hi){let tmin=0,tmax=1;
+ for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-9){if(o[i]<lo[i]||o[i]>hi[i])return null}
+  else{let t1=(lo[i]-o[i])/d[i],t2=(hi[i]-o[i])/d[i];if(t1>t2){const tt=t1;t1=t2;t2=tt}
+   tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);if(tmin>tmax)return null}}
+ return tmin}
+function camCollide(head,desired){ // camera container/gloo ke andar na ghuse — exact ray test, kinare bhi pakdega
+ const dir=new THREE.Vector3().subVectors(desired,head);let best=1;
+ const o=[head.x,head.y,head.z],d=[dir.x,dir.y,dir.z],M=0.35;
+ for(const c of colliders){const t=segBoxT(o,d,[c.x-c.hw-M,-0.25,c.z-c.hd-M],[c.x+c.hw+M,c.h+0.25,c.z+c.hd+M]);
+  if(t!==null)best=Math.min(best,Math.max(0.05,t-0.025))}
+ if(state)for(const w of state.walls){ // gloo ek oriented slab hai (5.2 lambi, 0.4 moti, 3.1 unchi)
+  const ax=Math.cos(w.yaw),az=-Math.sin(w.yaw),nx=-Math.sin(w.yaw),nz=-Math.cos(w.yaw);
+  const hx=head.x-w.x,hz=head.z-w.z;
+  const lo=[hx*ax+hz*az,head.y,hx*nx+hz*nz],ld=[dir.x*ax+dir.z*az,dir.y,dir.x*nx+dir.z*nz];
+  const t=segBoxT(lo,ld,[-2.6-M,-0.25,-0.2-M],[2.6+M,3.35,0.2+M]);
+  if(t!==null)best=Math.min(best,Math.max(0.05,t-0.025))}
  return new THREE.Vector3().copy(head).addScaledVector(dir,best)}
+function camInside(p){ // camera is waqt kisi geometry ke andar hai kya (gloo peeche spawn ho jaye to)
+ const M=0.3;
+ for(const c of colliders)if(p.y<c.h+0.25&&Math.abs(p.x-c.x)<c.hw+M&&Math.abs(p.z-c.z)<c.hd+M)return true;
+ if(state)for(const w of state.walls){if(p.y>=3.35)continue;
+  const ax=Math.cos(w.yaw),az=-Math.sin(w.yaw),nx=-Math.sin(w.yaw),nz=-Math.cos(w.yaw);
+  const dx=p.x-w.x,dz=p.z-w.z;
+  if(Math.abs(dx*ax+dz*az)<2.6+M&&Math.abs(dx*nx+dz*nz)<0.2+M)return true}
+ return false}
 function oppInterpolated(){if(!oppBuf.length)return null;const rt=performance.now()-110;
  if(oppBuf.length===1||rt<=oppBuf[0].t)return oppBuf[0];
  for(let i=0;i<oppBuf.length-1;i++){const a=oppBuf[i],b=oppBuf[i+1];
@@ -453,6 +472,7 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
  const safe=camCollide(head,desired);
  if(!camPos)camPos=safe.clone();
  camPos.lerp(safe,1-Math.exp(-dt*11));
+ if(camInside(camPos))camPos.copy(safe); // gloo camera ke peeche spawn ho gaya to camera turant aage adjust
  const lookT=new THREE.Vector3(localPos.x+fx*12,1.55-pitch*7+jumpY,localPos.z+fz*12);
  if(!lookPos)lookPos=lookT.clone();lookPos.lerp(lookT,1-Math.exp(-dt*16));
  camera.position.copy(camPos);
@@ -501,6 +521,38 @@ $('gloo').addEventListener('pointerdown',e=>{e.preventDefault();s.emit('gloo')})
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(jumpY===0)jumpV=0.17});
 $('crouch').addEventListener('pointerdown',e=>{e.preventDefault();toggleCrouch()});
 $('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();doReload()});
+// Server wala hi collision: circle vs box/gloo-slab, axis-separated substeps = side slide, andar kabhi nahi
+const PR=0.42,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hitsBoxC(x,z,o){const cx=clampN(x,o.x-o.hw,o.x+o.hw),cz=clampN(z,o.z-o.hd,o.z+o.hd);
+ return (x-cx)*(x-cx)+(z-cz)*(z-cz)<(PR-0.002)*(PR-0.002)}
+function hitsGlooC(x,z,w){const ax=Math.cos(w.yaw),az=-Math.sin(w.yaw),nx=-Math.sin(w.yaw),nz=-Math.cos(w.yaw);
+ const dx=x-w.x,dz=z-w.z,u=dx*ax+dz*az,v=dx*nx+dz*nz;
+ const cu=clampN(u,-2.6,2.6),cv=clampN(v,-0.2,0.2);
+ return (u-cu)*(u-cu)+(v-cv)*(v-cv)<(PR-0.002)*(PR-0.002)}
+function hitsAnyC(x,z,walls){for(const c of colliders)if(hitsBoxC(x,z,c))return true;
+ for(const w of walls)if(hitsGlooC(x,z,w))return true;return false}
+function depenetrateC(p,walls){for(let iter=0;iter<3;iter++){let moved=false;
+  for(const o of colliders){if(!hitsBoxC(p.x,p.z,o))continue;moved=true;
+   const cx=clampN(p.x,o.x-o.hw,o.x+o.hw),cz=clampN(p.z,o.z-o.hd,o.z+o.hd);
+   if(cx===p.x&&cz===p.z){const px=o.hw+PR-Math.abs(p.x-o.x),pz=o.hd+PR-Math.abs(p.z-o.z);
+    if(px<pz)p.x=o.x+Math.sign(p.x-o.x||1)*(o.hw+PR);else p.z=o.z+Math.sign(p.z-o.z||1)*(o.hd+PR)}
+   else{const ddx=p.x-cx,ddz=p.z-cz,d=Math.hypot(ddx,ddz)||1;p.x=cx+ddx/d*PR;p.z=cz+ddz/d*PR}}
+  for(const w of walls){if(!hitsGlooC(p.x,p.z,w))continue;moved=true;
+   const ax=Math.cos(w.yaw),az=-Math.sin(w.yaw),nx=-Math.sin(w.yaw),nz=-Math.cos(w.yaw);
+   const dx=p.x-w.x,dz=p.z-w.z;let u=dx*ax+dz*az,v=dx*nx+dz*nz;
+   const cu=clampN(u,-2.6,2.6),cv=clampN(v,-0.2,0.2);
+   if(cu===u&&cv===v){const pu=2.6+PR-Math.abs(u),pv=0.2+PR-Math.abs(v);
+    if(pu<pv)u=Math.sign(u||1)*(2.6+PR);else v=Math.sign(v||1)*(0.2+PR)}
+   else{const du=u-cu,dv=v-cv,d=Math.hypot(du,dv)||1;u=cu+du/d*PR;v=cv+dv/d*PR}
+   p.x=w.x+u*ax+v*nx;p.z=w.z+u*az+v*nz}
+  if(!moved)break}
+ p.x=clampN(p.x,-30,30);p.z=clampN(p.z,-30,30)}
+function moveCollide(p,mx,mz,walls){depenetrateC(p,walls);
+ const step=Math.hypot(mx,mz),sub=Math.max(1,Math.ceil(step/0.07)),sx=mx/sub,sz=mz/sub;
+ for(let i=0;i<sub;i++){
+  const nx=clampN(p.x+sx,-30,30);if(!hitsAnyC(nx,p.z,walls))p.x=nx;
+  const nz=clampN(p.z+sz,-30,30);if(!hitsAnyC(p.x,nz,walls))p.z=nz}
+ depenetrateC(p,walls)}
 const FIRE_RATE={revolver:650,pistol:260,rifle:115};
 setInterval(()=>{if(!state||state.state!=='playing')return;
  let f=-joy.dy,r=joy.dx;if(keys['w'])f+=1;if(keys['s'])f-=1;if(keys['a'])r-=1;if(keys['d'])r+=1;
@@ -512,15 +564,9 @@ setInterval(()=>{if(!state||state.state!=='playing')return;
  sprinting=autoRun&&moveMag>0.3&&!crouch&&me
  const sin=Math.sin(yaw),cos=Math.cos(yaw);
  let dx=(-sin*f+cos*r),dz=(-cos*f-sin*r);const m=Math.hypot(dx,dz);if(m>1){dx/=m;dz/=m}
- // client prediction: server jaisa hi step
+ // client prediction: server jaisa hi step + axis-slide collision (container/crate/ramp/gloo sab solid)
  if(localPos&&me&&me.alive){const step=(crouch?0.15:(sprinting?((me.stamina===undefined||me.stamina>1)?0.5:0.36):0.31))*0.66;
-  let nx=Math.max(-30,Math.min(30,localPos.x+dx*step)),nz=Math.max(-30,Math.min(30,localPos.z+dz*step));
-  for(const c of colliders){if(c.h>2.6)continue;
-   if(Math.abs(nx-c.x)<c.hw+0.42&&Math.abs(nz-c.z)<c.hd+0.42){
-    const pushX=(c.hw+0.42)-Math.abs(nx-c.x),pushZ=(c.hd+0.42)-Math.abs(nz-c.z);
-    if(pushX<pushZ)nx=c.x+Math.sign(nx-c.x||1)*(c.hw+0.42);else nz=c.z+Math.sign(nz-c.z||1)*(c.hd+0.42)}}
-  for(const w of state.walls||[]){if(Math.hypot(nx-w.x,nz-w.z)<1.5){nx=localPos.x;nz=localPos.z}}
-  localPos.x=nx;localPos.z=nz}
+  moveCollide(localPos,dx*step,dz*step,state.walls||[])}
  s.emit('move',{dx,dz,yaw,crouch,sprint:sprinting,autoRun});
  if(firing)tryShoot()},33);
 function tryShoot(){if(!state||state.state!=='playing')return;
