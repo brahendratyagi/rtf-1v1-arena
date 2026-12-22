@@ -1,7 +1,7 @@
 const express=require('express');const http=require('http');const {Server}=require('socket.io');const path=require('path');
 const app=express();const server=http.createServer(app);const io=new Server(server);
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:6}));
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:7}));
 const WEAPONS={
  revolver:{name:'Revolver',dmg:55,head:120,rate:650,mag:6,reload:1700},
  pistol:{name:'Pistol',dmg:30,head:65,rate:260,mag:12,reload:1100},
