@@ -49,14 +49,45 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
  background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 6deg,rgba(255,255,255,.20) 6deg 7deg,transparent 7deg 14deg);
  -webkit-mask-image:radial-gradient(ellipse at center,transparent 46%,#000 82%);mask-image:radial-gradient(ellipse at center,transparent 46%,#000 82%)}
 @media(max-height:500px){#minimap{width:92px;height:92px}#killfeed{top:112px}#joy{width:118px;height:118px;bottom:18px}#stick{left:28px;top:28px}#fire{width:102px;height:102px;bottom:20px}#gloo{right:142px;width:76px;height:76px}#jump{bottom:136px}#crouch{bottom:122px;right:118px}#reloadBtn{right:196px;bottom:104px}#speedBtn{left:154px;bottom:26px;width:76px;height:76px}#banner{font-size:38px}#sens{bottom:146px}}
+
+/* ===== v6 FF-style landscape HUD (research based) ===== */
+#rotateOverlay{display:none;position:fixed;inset:0;z-index:50;background:rgba(8,10,16,.96);align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+#rotateOverlay .phone{font-size:74px;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+#rotateOverlay h2{color:#ffb02e;margin:14px 0 6px}#rotateOverlay p{color:#b8c2d4;margin:0}
+@media(orientation:portrait){#rotateOverlay{display:flex}}
+#fireL{left:29vmin;bottom:6vmin;width:15vmin;height:15vmin;background:rgba(239,68,68,.72);font-size:2.6vmin}
+@media(orientation:landscape){
+ #minimap{width:21vmin;height:21vmin;left:2vmin;top:2vmin;border-radius:2vmin}
+ #killfeed{top:25vmin;left:2vmin;font-size:2.2vmin}
+ #topbar{top:1.6vmin;padding:1vmin 3vmin;min-width:34vmin;border-radius:2.4vmin}
+ #scoreLine{font-size:3.6vmin}#timerLine{font-size:2.6vmin}#objLine{font-size:1.8vmin}
+ #weaponBox{right:2vmin;top:2vmin;padding:1.2vmin 2vmin;border-radius:2.4vmin}
+ #weaponName{font-size:2.8vmin}#ammoLine{font-size:3.8vmin}#reloadLine{font-size:2vmin;min-height:2.4vmin}
+ .wepBtns button{padding:1.1vmin 1.5vmin;font-size:2vmin;border-radius:1.4vmin}
+ #joy{left:4vmin;bottom:5vmin;width:25vmin;height:25vmin;border-width:.45vmin}
+ #stick{width:10.5vmin;height:10.5vmin;left:7vmin;top:7vmin}
+ #gloo{left:5vmin;bottom:33vmin;right:auto;width:15vmin;height:15vmin;font-size:2.7vmin}
+ #speedBtn{left:31vmin;bottom:26vmin;width:14vmin;height:14vmin;font-size:2.5vmin}
+ #fire{right:5vmin;bottom:7vmin;width:21vmin;height:21vmin;font-size:3.8vmin}
+ #jump{right:29vmin;bottom:9vmin;width:13vmin;height:13vmin;font-size:2.4vmin}
+ #crouch{right:19vmin;bottom:31vmin;width:13vmin;height:13vmin;font-size:2.3vmin}
+ #reloadBtn{right:35vmin;bottom:25vmin;width:11vmin;height:11vmin;font-size:2.2vmin}
+ #healthBox{bottom:2.4vmin;width:36vmin}#healthNum{font-size:2.9vmin}
+ #healthBarBg{height:2.6vmin}#stamBg{height:1.4vmin}
+ #sens{left:25vmin;top:2vmin;bottom:auto;font-size:2vmin;padding:1vmin 1.6vmin}
+ #sens input{width:17vmin}
+ #banner{font-size:9vmin;top:16%}
+}
 </style></head><body>
-<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Warehouse 1v1 — third-person, speed button, gloo wall, 3 gun</div>
+<div id="rotateOverlay"><div class="phone">📱</div><h2>Phone teda karo</h2><p>Ye game landscape me chalta hai, jaise Free Fire.<br>Phone ko side me ghumao, game apne aap khul jayega.</p></div>
+<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Warehouse 1v1 — phone teda karke khelo, AUTO-RUN button, gloo wall, 3 gun</div>
 <div class="card"><input id="name" placeholder="Apna naam likho" maxlength="16">
 <button id="create">Room Banao</button><div style="color:#b8c2d4;margin:10px">— ya dost ke room me jao —</div>
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
 <button id="join" class="alt">Room Join Karo</button>
 <div id="roomBox" style="display:none"><div>Room Code dost ko bhejo:</div><div class="code" id="roomCode"></div><div id="players"></div>
-<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. SPEED dabaye rakho = tez daud.</div></div>
+<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, dobara dabao = rukega.</div></div>
 <div id="msg"></div></div></div>
 
 <div id="game"><canvas id="cv"></canvas><div id="speedFx"></div><div id="hurtFx"></div><div id="cross"></div>
@@ -65,10 +96,11 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 <div id="weaponBox"><div id="weaponName">Rifle</div><div id="ammoLine">30 / 30</div><div id="reloadLine"></div>
 <div class="wepBtns"><button data-wep="revolver">Revolver</button><button data-wep="pistol">Pistol</button><button data-wep="rifle" class="on">Rifle</button></div></div>
 <div id="killfeed"></div><div id="banner"></div><div id="hitmark"></div>
-<div id="sens">Sensitivity <span id="sensVal">200</span><br><input type="range" id="sensRange" min="40" max="340" value="200"></div>
+<div id="sens">Sensitivity <span id="sensVal">185</span><br><input type="range" id="sensRange" min="40" max="340" value="185"></div>
 <div id="joy"><div id="stick"></div></div>
 <div id="healthBox"><div id="healthNum">200 / 200</div><div id="healthBarBg"><div id="healthBar"></div></div><div id="stamBg"><div id="stamBar"></div></div></div>
-<button class="btn" id="speedBtn">⚡<br>SPEED</button>
+<button class="btn" id="speedBtn">⚡<br>AUTO<br>RUN</button>
+<button class="btn" id="fireL">FIRE</button>
 <button class="btn" id="gloo">GLOO<br><span id="glooN">3</span></button>
 <button class="btn" id="reloadBtn">RELOAD</button>
 <button class="btn" id="crouch">CROUCH</button>
@@ -79,8 +111,8 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const s=io();let you=null,room=null,state=null,yaw=0,pitch=0.12,keys={},joy={dx:0,dy:0},firing=false,sens=200,jumpY=0,jumpV=0,crouch=false,myWeapon='rifle',lastShotAt=0;
-let speedHeld=false,sprinting=false,shake=0,hurtFx=0,stepTimer=0,moveMag=0;
+const s=io();let you=null,room=null,state=null,yaw=0,pitch=0.12,keys={},joy={dx:0,dy:0},firing=false,sens=185,jumpY=0,jumpV=0,crouch=false,myWeapon='rifle',lastShotAt=0;
+let autoRun=false,sprinting=false,shake=0,hurtFx=0,stepTimer=0,moveMag=0;
 let timerEndsAtLocal=0,timerState='lobby';
 const $=id=>document.getElementById(id);
 const WEAPON_LABEL={revolver:'Revolver',pistol:'Pistol',rifle:'Rifle'};
@@ -145,7 +177,7 @@ function onState(st,hard){const me=st.players.find(p=>p.id===you),op=st.players.
  if(st.roundEndsAt){const skew=st.serverNow?(Date.now()-st.serverNow):0;timerEndsAtLocal=st.roundEndsAt+skew}
  timerState=st.state;
  const respawn=me&&st.state==='playing'&&(st.round!==lastRoundSeen||!localPos||Math.hypot(me.x-localPos.x,me.z-localPos.z)>6);
- if(respawn){localPos={x:me.x,z:me.z};yaw=me.yaw;pitch=0.12;camPos=null;lookPos=null;oppBuf=[];jumpY=0;jumpV=0}
+ if(respawn){setAutoRun(false);localPos={x:me.x,z:me.z};yaw=me.yaw;pitch=0.12;camPos=null;lookPos=null;oppBuf=[];jumpY=0;jumpV=0}
  if(me){if(!localPos||hard&&st.state!=='playing'||st.round!==lastRoundSeen&&st.state==='playing'){localPos={x:me.x,z:me.z}}
   else{const dx=me.x-localPos.x,dz=me.z-localPos.z,d=Math.hypot(dx,dz);
    if(d>2.2){localPos.x=me.x;localPos.z=me.z}else{localPos.x+=dx*0.22;localPos.z+=dz*0.22}}}
@@ -155,7 +187,8 @@ function onState(st,hard){const me=st.players.find(p=>p.id===you),op=st.players.
  syncScene()}
 function startGame(){if($('game').style.display!=='block'){$('lobby').style.display='none';$('game').style.display='block';initThree();
  const me=state&&state.players.find(p=>p.id===you);if(me){yaw=me.yaw;localPos={x:me.x,z:me.z}}
- if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}}
+ (async()=>{try{await document.documentElement.requestFullscreen()}catch(_){}
+  try{await screen.orientation.lock('landscape')}catch(_){}})()}}
 // ---------- THREE ----------
 let renderer,scene,camera,playerMeshes={},wallMeshes=[],colliders=[],tracers=[],sparks=[],flashes=[],clock=null,camPos=null,lookPos=null,flashLight=null;
 const geoCache={},matCache={};
@@ -163,7 +196,7 @@ function boxGeo(w,h,d){const k=w+'_'+h+'_'+d;if(!geoCache[k])geoCache[k]=new THR
 function mat(c){if(!matCache[c])matCache[c]=new THREE.MeshLambertMaterial({color:c});return matCache[c]}
 function canvasTexture(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
 function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  if(renderer.outputEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
  if(renderer.toneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12}
@@ -234,6 +267,17 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
   colliders.push({x:a[0]+(a[2]>0?-4.4:4.4),z:a[1],hw:2.5,hd:2,h:2.5})});
  [[-4,-16],[4,16],[-4,16],[4,-16]].forEach(a=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,1.9,16),mat(0x31517d));
   b.position.set(a[0],0.95,a[1]);b.castShadow=true;scene.add(b);colliders.push({x:a[0],z:a[1],hw:0.75,hd:0.75,h:1.9})});
+ 
+ // bahar ki buildings + light poles (warehouse ke bahar depth)
+ [[-55,-40,18,26],[50,-48,22,34],[-62,18,16,20],[58,34,20,28],[0,-70,30,22]].forEach(a=>{
+  const b=new THREE.Mesh(boxGeo(a[2],a[3],a[2]),mat(0x6b7684));b.position.set(a[0],a[3]/2,a[1]);scene.add(b);
+  const roof=new THREE.Mesh(boxGeo(a[2]+1,1,a[2]+1),mat(0x4b5158));roof.position.set(a[0],a[3]+0.5,a[1]);scene.add(roof)});
+ [[-26,-26],[26,-26],[-26,26],[26,26],[0,-28],[0,28]].forEach(a=>{
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,7,8),mat(0x3c424c));pole.position.set(a[0],3.5,a[1]);pole.castShadow=true;scene.add(pole);
+  const lamp=new THREE.Mesh(boxGeo(1.5,0.35,0.6),new THREE.MeshBasicMaterial({color:0xfff3c4}));lamp.position.set(a[0],7.05,a[1]);scene.add(lamp)});
+ // center tower crates stack
+ [[0,0,0],[0,0,1]].forEach(a=>{const m=new THREE.Mesh(boxGeo(2.4,2.4,2.4),crateMat);m.position.set(a[0],1.2+a[2]*2.42,a[1]);m.castShadow=true;m.receiveShadow=true;scene.add(m)});
+ colliders.push({x:0,z:0,hw:1.2,hd:1.2,h:4.9});
  clock=new THREE.Clock();resize();addEventListener('resize',resize);requestAnimationFrame(loop)}
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 // ---------- CHARACTER (behtar proportions, joints) ----------
@@ -264,7 +308,9 @@ function makeCharacter(accent){const g=new THREE.Group(),parts={};
    const tip=new THREE.Object3D();tip.position.set(0,0.04,-0.78);gun.add(tip);parts.gunTip=tip}
   else{sh.rotation.x=-0.85;el.rotation.x=-0.7}
   parts[side>0?'armR':'armL']=sh;parts[side>0?'elR':'elL']=el});
+ box(0.5,0.62,0.24,0x2e4a35,0,1.5,0.34,body);box(0.36,0.3,0.1,0xffb02e,0,1.62,0.48,body); // backpack
  box(0.18,0.16,0.18,0xe8b88a,0,1.96,0,body);                   // neck
+ box(0.07,0.07,0.03,0x111318,-0.09,2.26,-0.2,body);box(0.07,0.07,0.03,0x111318,0.09,2.26,-0.2,body); // aankhen
  box(0.37,0.4,0.38,0xe8b88a,0,2.22,0,body);                    // head (chhota)
  box(0.4,0.13,0.41,0xff4fa3,0,2.45,0,body);                    // hair base
  [[-0.14,2.66,-0.08,0.28],[0.04,2.76,0.04,-0.14],[0.17,2.64,-0.14,0.42],[-0.04,2.7,0.15,-0.34],[0.14,2.6,0.14,0.2],[0,2.72,-0.16,0.1]].forEach(a=>{
@@ -417,13 +463,13 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
  updateFx(dt);drawMinimap();
  renderer.render(scene,camera)}
 // ---------- CONTROLS ----------
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift'&&!e.repeat)setAutoRun(!autoRun);
  if(e.key==='1')switchWeapon('revolver');if(e.key==='2')switchWeapon('pistol');if(e.key==='3')switchWeapon('rifle');
  if(e.key.toLowerCase()==='r')doReload();if(e.key.toLowerCase()==='c')toggleCrouch();
  if(e.key.toLowerCase()==='g')s.emit('gloo');if(e.key===' '&&jumpY===0)jumpV=0.17;if(e.key.toLowerCase()==='f')tryShoot()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function doReload(){s.emit('reload')}
-function toggleCrouch(){crouch=!crouch;$('crouch').classList.toggle('on',crouch)}
+function toggleCrouch(){crouch=!crouch;$('crouch').classList.toggle('on',crouch);if(crouch&&autoRun)setAutoRun(false)}
 const joyEl=$('joy'),stick=$('stick');let joyId=null;
 joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;try{joyEl.setPointerCapture(joyId)}catch(_){}e.stopPropagation()});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;e.preventDefault();const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
@@ -441,8 +487,9 @@ function holdBtn(id,on,off){const el=$(id);let pid=null;
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{if(pid!==null&&e.pointerId!==undefined&&e.pointerId!==pid)return;pid=null;off&&off()}))}
 document.addEventListener('contextmenu',e=>{if($('game').style.display==='block')e.preventDefault()});
 holdBtn('fire',()=>{firing=true;tryShoot()},()=>firing=false);
-holdBtn('speedBtn',()=>{speedHeld=true;$('speedBtn').classList.add('on')},
- ()=>{speedHeld=false;$('speedBtn').classList.remove('on')});
+function setAutoRun(v){autoRun=!!v;$('speedBtn').classList.toggle('on',autoRun);if(autoRun&&crouch)toggleCrouch()}
+$('speedBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setAutoRun(!autoRun);tone(autoRun?880:440,0.1,0.3,'square')});
+holdBtn('fireL',()=>{firing=true;tryShoot()},()=>firing=false);
 $('gloo').addEventListener('pointerdown',e=>{e.preventDefault();s.emit('gloo')});
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(jumpY===0)jumpV=0.17});
 $('crouch').addEventListener('pointerdown',e=>{e.preventDefault();toggleCrouch()});
@@ -450,13 +497,16 @@ $('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();doReload()}
 const FIRE_RATE={revolver:650,pistol:260,rifle:115};
 setInterval(()=>{if(!state||state.state!=='playing')return;
  let f=-joy.dy,r=joy.dx;if(keys['w'])f+=1;if(keys['s'])f-=1;if(keys['a'])r-=1;if(keys['d'])r+=1;
+ if(autoRun&&joy.dy>0.45)setAutoRun(false); // joystick peeche = auto-run band
+ if(autoRun){f=1;r=0}
  moveMag=Math.min(1,Math.hypot(f,r));
  const me=state.players.find(p=>p.id===you);
- sprinting=(speedHeld||keys['shift'])&&moveMag>0.3&&!crouch&&me&&(me.stamina===undefined||me.stamina>1);
+ if(me&&!me.alive&&autoRun)setAutoRun(false);
+ sprinting=autoRun&&moveMag>0.3&&!crouch&&me
  const sin=Math.sin(yaw),cos=Math.cos(yaw);
  let dx=(-sin*f+cos*r),dz=(-cos*f-sin*r);const m=Math.hypot(dx,dz);if(m>1){dx/=m;dz/=m}
  // client prediction: server jaisa hi step
- if(localPos&&me&&me.alive){const step=crouch?0.15:(sprinting?0.5:0.31);
+ if(localPos&&me&&me.alive){const step=(crouch?0.15:(sprinting?((me.stamina===undefined||me.stamina>1)?0.5:0.36):0.31))*0.66;
   let nx=Math.max(-30,Math.min(30,localPos.x+dx*step)),nz=Math.max(-30,Math.min(30,localPos.z+dz*step));
   for(const c of colliders){if(c.h>2.6)continue;
    if(Math.abs(nx-c.x)<c.hw+0.42&&Math.abs(nz-c.z)<c.hd+0.42){
@@ -464,8 +514,8 @@ setInterval(()=>{if(!state||state.state!=='playing')return;
     if(pushX<pushZ)nx=c.x+Math.sign(nx-c.x||1)*(c.hw+0.42);else nz=c.z+Math.sign(nz-c.z||1)*(c.hd+0.42)}}
   for(const w of state.walls||[]){if(Math.hypot(nx-w.x,nz-w.z)<1.5){nx=localPos.x;nz=localPos.z}}
   localPos.x=nx;localPos.z=nz}
- s.emit('move',{dx,dz,yaw,crouch,sprint:sprinting});
- if(firing)tryShoot()},50);
+ s.emit('move',{dx,dz,yaw,crouch,sprint:sprinting,autoRun});
+ if(firing)tryShoot()},33);
 function tryShoot(){if(!state||state.state!=='playing')return;
  const me=state.players.find(p=>p.id===you);if(!me||!me.alive)return;
  const now=Date.now();
