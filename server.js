@@ -4,12 +4,12 @@ const app=express();const server=http.createServer(app);// v13 connection fix: p
 const io=new Server(server,{pingInterval:10000,pingTimeout:30000,transports:['websocket','polling'],
  connectionStateRecovery:{maxDisconnectionDuration:60000,skipMiddlewares:true}});
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:15}));
-// v15 FF research damage (base stats, sources me thoda farak hai): M500 67/5, Desert Eagle 90/7,
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:16}));
+// v16: purani gun hata kar MP40 SMG (FF style) 24/20, fast auto ~115ms; Desert Eagle 90/7,
 // AC80 71/10 (lagatar dusri hit par +20 bonus, FF additional-damage trait), AWM 150/5 (kuch source 90 kehte hain).
 // Headshot har gun 200 = ek goli kill (user rule). Body damage ab FF jaisa zyada hai, purana 20-25 rule gaya.
 const WEAPONS={
- revolver:{name:'M500',dmg:67,head:200,rate:650,mag:5,reload:1700},
+ mp40:{name:'MP40',dmg:24,head:200,rate:115,mag:20,reload:1800},
  pistol:{name:'Desert Eagle',dmg:90,head:200,rate:350,mag:7,reload:1100},
  rifle:{name:'AC80',dmg:71,head:200,rate:450,mag:10,reload:1500},
  awm:{name:'AWM',dmg:150,head:200,rate:1600,mag:5,reload:2600}};
@@ -52,7 +52,7 @@ function depenetrate(p,walls){for(let iter=0;iter<3;iter++){let moved=false;
    p.x=w.x+u*l.ax+v*l.nx;p.z=w.z+u*l.az+v*l.nz}
   if(!moved)break}
  p.x=clamp(p.x,-30,30);p.z=clamp(p.z,-30,30)}
-function newPlayer(id,name,i){return {id,token:crypto.randomUUID(),name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{revolver:5,pistol:7,rifle:10,awm:5},reloadingUntil:0,lastShot:0}}
+function newPlayer(id,name,i){return {id,token:crypto.randomUUID(),name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{mp40:20,pistol:7,rifle:10,awm:5},reloadingUntil:0,lastShot:0}}
 const r3=v=>Math.round(v*1000)/1000;
 function pub(r){const win=r.state==='finished'&&r.players.length?r.players.reduce((a,b)=>a.score>b.score?a:b):null;
  return {code:r.code,state:r.state,round:r.round,target:r.target,winnerId:win?win.id:null,winnerName:win?win.name:null,
@@ -72,7 +72,7 @@ function endMatch(r,reason,winner,left){clearRoomTimers(r);if(r.graceTo){clearTi
  io.to(r.code).emit('matchEnd',{reason:reason||'ended',winner:winner?winner.name:null,scores});
  emit(r)}
 function reset(r){const s=SPAWNS;
- r.players.forEach((p,i)=>{p.x=s[i].x;p.z=s[i].z;p.yaw=s[i].yaw;p.hp=200;p.alive=true;p.gloo=3;p.glooEquipped=false;p.crouch=false;p.sprinting=false;p.autoRun=false;p.stamina=100;p.weapon='rifle';p.lastShot=0;p.ammo={revolver:5,pistol:7,rifle:10,awm:5};p.reloadingUntil=0});
+ r.players.forEach((p,i)=>{p.x=s[i].x;p.z=s[i].z;p.yaw=s[i].yaw;p.hp=200;p.alive=true;p.gloo=3;p.glooEquipped=false;p.crouch=false;p.sprinting=false;p.autoRun=false;p.stamina=100;p.weapon='rifle';p.lastShot=0;p.ammo={mp40:20,pistol:7,rifle:10,awm:5};p.reloadingUntil=0});
  r.walls=[];r.roundEndsAt=Date.now()+100000}
 function segBlock(x1,z1,x2,z2,w){const wx=Math.cos(w.yaw),wz=-Math.sin(w.yaw);
  const ax=w.x-wx*2.6,az=w.z-wz*2.6,bx=w.x+wx*2.6,bz=w.z+wz*2.6;
@@ -245,4 +245,4 @@ setInterval(()=>{tickN++;for(const r of rooms.values()){try{
  if(r.state==='playing'||r.state==='between'||r.state==='countdown'||tickN%10===0)
   io.to(r.code).emit('state',pub(r));
  }catch(e){console.error('room tick error',r.code,e)}}},50); // v13: state 20Hz (pehle 30Hz) — mobile net par halka
-const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v15 on',PORT));
+const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v16 on',PORT));
