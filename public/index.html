@@ -18,7 +18,9 @@ button.alt{background:#2a3247;color:#fff}.code{font-size:44px;letter-spacing:9px
 #timerLine{font-size:14px;color:#ffd54a}#objLine{font-size:11px;color:#b8c2d4;font-weight:700}
 #weaponBox{position:absolute;right:12px;top:12px;z-index:4;background:rgba(8,10,16,.62);border-radius:14px;padding:8px 12px;text-align:right}
 #weaponName{font-weight:900;font-size:17px}#ammoLine{font-size:22px;font-weight:900;color:#ffd54a}#reloadLine{font-size:12px;color:#fca5a5;min-height:15px;font-weight:800}
-.wepBtns{margin-top:5px}.wepBtns button{padding:7px 9px;font-size:12px;margin:2px;border-radius:9px;background:#2a3247;color:#fff}
+.wepBtns{margin-top:5px}.wepBtns button{padding:5px 7px;font-size:11px;margin:2px;border-radius:9px;background:#2a3247;color:#fff;display:inline-flex;flex-direction:column;align-items:center;gap:1px;vertical-align:top}
+.wepBtns button svg{width:52px;height:20px;display:block}
+.wepBtns button.on{box-shadow:0 0 0 2px #fff inset}
 .wepBtns button.on{background:#ffb02e;color:#111}
 #killfeed{position:absolute;left:12px;top:140px;z-index:4;font-size:13px;font-weight:800;text-shadow:0 1px 4px #000}
 #killfeed div{background:rgba(8,10,16,.55);border-left:3px solid #ffb02e;border-radius:8px;padding:5px 9px;margin:4px 0}
@@ -99,22 +101,31 @@ body.scoped #cross{transform:translate(-50%,-50%) scale(1.7)}
  #sens input{width:17vmin}
  #banner{font-size:9vmin;top:16%}
 }
+
+#gearBtn{position:absolute;left:12px;bottom:12px;z-index:8;width:52px;height:52px;border-radius:50%;background:rgba(20,24,36,.88);color:#fff;font-size:24px;padding:0;margin:0;border:2px solid rgba(255,255,255,.55)}
+#lobbyGear{width:100%;background:#2a3247;color:#fff}
+#editBar{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(10,13,20,.95);padding:10px 14px;text-align:center;border-bottom:2px solid #ffb02e}
+#editBar b{color:#ffb02e}#editBar button{padding:10px 16px;font-size:15px;margin:4px}
+#editBar input[type=range]{width:min(300px,55vw);padding:0;margin:6px;vertical-align:middle}
+body.editing #game{display:block;background:linear-gradient(180deg,#3d7dc4,#8fc0e8 55%,#83868a)}
+body.editing .btn,body.editing #joy{outline:3px dashed #ffd54a;outline-offset:2px;cursor:move}
+body.editing .selBtn{outline:4px solid #ff3b30!important}
 </style></head><body>
 <div id="rotateOverlay"><div class="phone">📱</div><h2>Phone teda karo</h2><p>Ye game landscape me chalta hai, jaise Free Fire.<br>Phone ko side me ghumao, game apne aap khul jayega.</p></div>
-<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Room yahi seedha phone se banao/join karo — match start hote hi phone teda kar lena. AUTO-RUN button, gloo wall, 4 gun (AWM + SCOPE bhi)</div>
+<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Room yahi seedha phone se banao/join karo — match start hote hi phone teda kar lena. AUTO-RUN button, gloo wall, 4 gun — M500, Desert Eagle, AC80, AWM + SCOPE</div>
 <div class="card"><input id="name" placeholder="Apna naam likho" maxlength="16">
 <button id="create">Room Banao</button><div style="color:#b8c2d4;margin:10px">— ya dost ke room me jao —</div>
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
 <button id="join" class="alt">Room Join Karo</button>
 <div id="roomBox" style="display:none"><div>Room Code dost ko bhejo:</div><div class="code" id="roomCode"></div><div id="players"></div>
 <button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill, body par 20-25 damage. FIRE dabaye hue upar/side drag karo = aim usi ke saath ghumega (drag headshot). GLOO pehle dabao = hath me aayega, phir FIRE dabao to lag jayega. SCOPE button FIRE ke upar hai — AWM par zyada zoom, dusri gun par halka. Headshot sirf tab jab goli bilkul head me lage.</div></div>
-<div id="msg"></div></div></div>
+<button id="lobbyGear">⚙️ Button Setting — button apni jagah set karo</button><div id="msg"></div></div></div>
 
 <div id="game"><canvas id="cv"></canvas><div id="speedFx"></div><div id="hurtFx"></div><div id="scopeOverlay"></div><div id="cross"></div>
 <canvas id="minimap" width="236" height="236"></canvas>
 <div id="topbar"><div id="scoreLine"></div><div id="timerLine">01:40</div><div id="objLine">OBJECTIVE: PEHLE 5 ROUND JEETO</div></div>
-<div id="weaponBox"><div id="weaponName">Rifle</div><div id="ammoLine">30 / 30</div><div id="reloadLine"></div>
-<div class="wepBtns"><button data-wep="revolver">Revolver</button><button data-wep="pistol">Pistol</button><button data-wep="rifle" class="on">Rifle</button><button data-wep="awm">AWM</button></div></div>
+<div id="weaponBox"><div id="weaponName">AC80</div><div id="ammoLine">30 / 30</div><div id="reloadLine"></div>
+<div class="wepBtns"><button data-wep="revolver" class="" title="M500"><svg viewBox="0 0 64 24"><path d="M4 8h34l3 4H22l-2 8h-6l3-8H8z" fill="currentColor"/><circle cx="20" cy="11" r="4.5" fill="currentColor"/><rect x="38" y="6" width="22" height="5" fill="currentColor"/></svg><span>M500</span></button><button data-wep="pistol" class="" title="Desert Eagle"><svg viewBox="0 0 64 24"><path d="M6 5h46v6H24l3 10h-8l-4-10H9z" fill="currentColor"/><rect x="50" y="7" width="10" height="4" fill="currentColor"/></svg><span>Desert Eagle</span></button><button data-wep="rifle" class="on" title="AC80"><svg viewBox="0 0 64 24"><path d="M2 10h14l4-4h26l14 3v4H38l-2 8h-6l1-8H18l-3 6H8l2-6H2z" fill="currentColor"/><rect x="26" y="2" width="12" height="4" fill="currentColor"/></svg><span>AC80</span></button><button data-wep="awm" class="" title="AWM"><svg viewBox="0 0 64 24"><path d="M0 12h16l5-3h20l23 2v3H40l-1 7h-5l0-7H20l-4 5H9l3-5H0z" fill="currentColor"/><rect x="24" y="4" width="16" height="5" rx="2" fill="currentColor"/><path d="M46 14l4 8h-4l-3-8z" fill="currentColor"/></svg><span>AWM</span></button></div></div>
 <div id="killfeed"></div><div id="banner"></div><div id="hitmark"></div>
 <div id="sens">Sensitivity <span id="sensVal">185</span><br><input type="range" id="sensRange" min="40" max="340" value="185"></div>
 <div id="joy"><div id="stick"></div></div>
@@ -126,20 +137,31 @@ body.scoped #cross{transform:translate(-50%,-50%) scale(1.7)}
 <button class="btn" id="jump">JUMP</button>
 <button class="btn" id="scopeBtn">🔭<br>SCOPE</button>
 <button class="btn" id="fire">FIRE</button>
-<button id="rematch">Phir Se Khelo</button></div>
+<button id="rematch">Phir Se Khelo</button><button id="gearBtn" title="Button setting">⚙️</button></div>
+<div id="editBar"><b>⚙️ Button Setting</b> — button ko ungli se kheench kar jagah badlo, tap karke select karo phir size badlo<br>Size <input type="range" id="btnSize" min="55" max="170" value="100"><span id="btnSizeVal">100%</span><button id="editDone">✅ Save Karo</button><button id="editReset" class="alt">Reset</button></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const s=io({transports:['websocket','polling'],reconnectionAttempts:Infinity,reconnectionDelay:500,reconnectionDelayMax:3000,timeout:20000}); // v13let you=null,room=null,state=null,yaw=0,pitch=0.12,keys={},joy={dx:0,dy:0},firing=false,sens=185,jumpY=0,jumpV=0,crouch=false,myWeapon='rifle',lastShotAt=0;
+const s=io({transports:['websocket','polling'],reconnectionAttempts:Infinity,reconnectionDelay:500,reconnectionDelayMax:3000,timeout:20000});
+let you=null,room=null,state=null,yaw=0,pitch=0.12,keys={},joy={dx:0,dy:0},firing=false,sens=185,jumpY=0,jumpV=0,crouch=false,myWeapon='rifle',lastShotAt=0;
 let autoRun=false,sprinting=false,shake=0,hurtFx=0,stepTimer=0,moveMag=0;
 let scoped=false;
 let glooEquipped=false,lastGlooToggleAt=0,glooPreview=null;
 let timerEndsAtLocal=0,timerState='lobby';
 let lastStateAt=Date.now(),lastSyncAt=0,lastAutoRunToggleAt=0,watchGraceUntil=0,lastWatchTick=Date.now();
-let myName='',myCode='',everConnected=false,matchEnded=false,finishedKey='';
+let myName='',myCode='',myToken='',everConnected=false,matchEnded=false,finishedKey='';
+// v14: seat phone me save — page reload/tab band ho jaye to wapas khulte hi wahi match resume
+function saveSeat(){try{if(myCode)localStorage.setItem('rtf1v1Seat',JSON.stringify({name:myName,code:myCode,token:myToken,at:Date.now()}))}catch(e){}}
+function loadSeat(){try{const d=JSON.parse(localStorage.getItem('rtf1v1Seat')||'null');
+ if(d&&d.code&&Date.now()-d.at<10*60*1000)return d}catch(e){}return null}
+function clearSeat(){try{localStorage.removeItem('rtf1v1Seat')}catch(e){}}
+setInterval(()=>{if(myCode)saveSeat()},30000); // lambe match me bhi seat fresh rahe
+const savedSeat=loadSeat();if(savedSeat){myName=savedSeat.name||'';myCode=savedSeat.code;myToken=savedSeat.token||'';
+ const ni=document.getElementById('name');if(ni&&myName)ni.value=myName;
+ const jc=document.getElementById('joinCode');if(jc)jc.value=myCode}
 const $=id=>document.getElementById(id);
-const WEAPON_LABEL={revolver:'Revolver',pistol:'Pistol',rifle:'Rifle',awm:'AWM'};
+const WEAPON_LABEL={revolver:'M500',pistol:'Desert Eagle',rifle:'AC80',awm:'AWM'};
 // client prediction (apni position) + opponent interpolation buffer
 let localPos=null,oppBuf=[],oppRender=null,lastRoundSeen=0;
 // ---------- SOUND ----------
@@ -173,7 +195,8 @@ $('sensRange').oninput=e=>{sens=+e.target.value;$('sensVal').textContent=sens};
 document.querySelectorAll('.wepBtns button').forEach(b=>b.onclick=()=>switchWeapon(b.dataset.wep));
 function setWeaponUI(w){myWeapon=w;document.querySelectorAll('.wepBtns button').forEach(b=>b.classList.toggle('on',b.dataset.wep===w));
  $('weaponName').textContent=WEAPON_LABEL[w]}
-function switchWeapon(w){if(glooEquipped)setGlooEquipped(false);setWeaponUI(w);lastShotAt=0;s.emit('switch',{weapon:w});noiseBurst(0.06,2800,0.3,'highpass')}
+function switchWeapon(w){if(w===myWeapon){doReload();feedMsg('🔄 '+WEAPON_LABEL[w]+' reload ho rahi hai');return} // hath wali gun par click = reload
+ if(glooEquipped)setGlooEquipped(false);setWeaponUI(w);lastShotAt=0;s.emit('switch',{weapon:w});noiseBurst(0.06,2800,0.3,'highpass')}
 function feedMsg(t){const div=document.createElement('div');div.textContent=t;const kf=$('killfeed');
  kf.prepend(div);while(kf.children.length>4)kf.lastChild.remove();setTimeout(()=>div.remove(),8000)}
 function showMatchEnd(title,sub){if(matchEnded)return;matchEnded=true;firing=false;setAutoRun(false);setScope(false);setGlooEquipped(false,true);
@@ -183,8 +206,8 @@ function showMatchEnd(title,sub){if(matchEnded)return;matchEnded=true;firing=fal
 function goLobbyClean(msg){matchEnded=false;finishedKey='';firing=false;setAutoRun(false);setScope(false);
  document.body.classList.remove('in-game');$('game').style.display='none';$('lobby').style.display='flex';
  $('banner').textContent='';$('rematch').style.display='none';$('roomBox').style.display='none';
- localPos=null;oppBuf=[];state=null;room=null;you=null;myCode='';$('msg').textContent=msg||''}
-s.on('joined',d=>{you=d.you;myCode=d.code;matchEnded=false;lastStateAt=Date.now();
+ localPos=null;oppBuf=[];state=null;room=null;you=null;myCode='';myToken='';clearSeat();$('msg').textContent=msg||''}
+s.on('joined',d=>{you=d.you;myCode=d.code;if(d.token)myToken=d.token;saveSeat();matchEnded=false;lastStateAt=Date.now();if($('banner').textContent==='CONNECTION GAYA…')$('banner').textContent='';
  $('roomBox').style.display='block';$('roomCode').textContent=d.code;$('msg').textContent=''});
 s.on('err',m=>{$('msg').textContent=m;if($('game').style.display==='block')feedMsg(m)});
 s.on('matchEnd',d=>{lastStateAt=Date.now();
@@ -197,9 +220,9 @@ s.on('disconnect',()=>{firing=false;setAutoRun(false);
  if($('game').style.display==='block'&&!matchEnded){$('banner').className='defeat';
   $('banner').textContent='CONNECTION GAYA…';feedMsg('Net atak gaya, dobara jud raha hai…')}});
 s.on('connect',()=>{lastStateAt=Date.now();
- if(everConnected&&myCode)s.emit('rejoin',{name:myName,code:myCode});everConnected=true});
+ if(myCode)s.emit('rejoin',{name:myName,code:myCode,token:myToken});everConnected=true});
 s.on('rejoinFail',m=>goLobbyClean(m));
-s.on('syncFail',()=>{if(myCode)s.emit('rejoin',{name:myName,code:myCode});
+s.on('syncFail',()=>{if(myCode)s.emit('rejoin',{name:myName,code:myCode,token:myToken});
  else goLobbyClean('Room khatm ho gaya hai. Naya room banao.')});
 s.on('room',r=>{room=r;state=r;lastStateAt=Date.now();onState(r,true);
  $('players').innerHTML=r.players.map(p=>'<div class="player"><span>'+p.name+'</span><span class="'+(p.ready?'ready':'wait')+'">'+(p.ready?'READY':'WAIT')+'</span></div>').join('')+(r.players.length<2?'<div class="player"><span>Khali seat</span><span class="wait">Dost ka intezaar…</span></div>':'');
@@ -230,7 +253,7 @@ s.on('glooEquipped',d=>{if(d.id===you)setGlooEquipped(!!d.equipped,true)});
 s.on('shotBlocked',d=>{spawnSparks(d.x,Math.max(0.4,Math.min(3,d.y||1.4)),d.z,0xd6dde8)}); // goli diwaar/container/gloo par lagi
 s.on('glooPlaced',d=>{const me=state&&state.players.find(p=>p.id===you);const dist=me?Math.hypot(d.x-me.x,d.z-me.z):0;glooSound(d.id===you?1:Math.max(0.15,1-dist/55))});
 s.on('reloadStart',d=>{if(d.id===you)reloadSound()});
-s.on('oppGone',d=>{feedMsg('⚠ '+(d.name||'Dost')+' ka connection gaya — 25 sec intezaar, wapas aaya to match wahi se chalega')});
+s.on('oppGone',d=>{feedMsg('⚠ '+(d.name||'Dost')+' ka connection gaya — 60 sec intezaar, wapas aaya to match wahi se chalega')});
 s.on('oppBack',d=>{feedMsg('✅ '+(d.name||'Dost')+' wapas aa gaya — match resume')});
 s.on('state',st=>{state=st;room=st;lastStateAt=Date.now();onState(st,false)});
 function onState(st,hard){const me=st.players.find(p=>p.id===you),op=st.players.find(p=>p.id!==you);
@@ -260,7 +283,7 @@ function boxGeo(w,h,d){const k=w+'_'+h+'_'+d;if(!geoCache[k])geoCache[k]=new THR
 function mat(c){if(!matCache[c])matCache[c]=new THREE.MeshLambertMaterial({color:c});return matCache[c]}
 function canvasTexture(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
 function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x8fc0e8,1); // kabhi pura black screen nahi
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  if(renderer.outputEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
  if(renderer.toneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12}
@@ -375,9 +398,31 @@ function makeCharacter(accent){const g=new THREE.Group(),parts={};
   const el=new THREE.Group();el.position.set(0,-0.42,0);sh.add(el);
   box(0.17,0.38,0.2,0xe8b88a,0,-0.17,0,el);box(0.2,0.17,0.22,0xf2c230,0,-0.42,0,el); // forearm + glove
   if(side>0){sh.rotation.x=-1.25;el.rotation.x=-0.25;
-   const gun=new THREE.Group();gun.position.set(0,-0.46,-0.06);el.add(gun);
-   box(0.09,0.15,0.78,0x23252c,0,0.02,-0.32,gun);box(0.07,0.22,0.1,0x3a3d46,0,-0.13,-0.08,gun);
-   box(0.05,0.08,0.3,0x111318,0,0.13,-0.42,gun);parts.gun=gun;
+   const gun=new THREE.Group();gun.position.set(0,-0.46,-0.06);gun.scale.set(1.35,1.35,1.35);el.add(gun);parts.guns={};
+   function cyl(r,len,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat(c).clone());
+    m.material.transparent=true;m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+   // M500 revolver: chhoti moti, gol cylinder
+   let gg=new THREE.Group();gun.add(gg);parts.guns.revolver=gg;
+   box(0.1,0.14,0.42,0x3a3d46,0,0.03,-0.28,gg);cyl(0.085,0.16,0x8a8f9a,0,0.02,-0.1,gg);
+   box(0.08,0.24,0.11,0x6b4423,0,-0.14,0.02,gg);box(0.05,0.07,0.1,0x111318,0,0.13,-0.46,gg);
+   // Desert Eagle: badi pistol, chaudi slide
+   gg=new THREE.Group();gun.add(gg);parts.guns.pistol=gg;
+   box(0.11,0.15,0.58,0x23252c,0,0.06,-0.3,gg);box(0.09,0.1,0.4,0x4a4f5a,0,-0.03,-0.26,gg);
+   box(0.09,0.28,0.13,0x1a1c22,0,-0.16,-0.02,gg);box(0.04,0.08,0.06,0xffb02e,0,0.17,-0.55,gg);
+   // AC80 rifle: lambi body, mag, handle
+   gg=new THREE.Group();gun.add(gg);parts.guns.rifle=gg;
+   box(0.1,0.16,0.95,0x2e4a35,0,0.02,-0.42,gg);box(0.07,0.3,0.12,0x1a1c22,0,-0.18,-0.34,gg);
+   box(0.08,0.22,0.11,0x23252c,0,-0.14,0.04,gg);box(0.06,0.09,0.34,0x111318,0,0.15,-0.4,gg);
+   cyl(0.035,0.3,0x111318,0,0.05,-0.98,gg);
+   // AWM sniper: sabse lambi barrel, upar scope, bipod — original style
+   gg=new THREE.Group();gun.add(gg);parts.guns.awm=gg;
+   box(0.1,0.17,0.85,0x4a4238,0,0,-0.3,gg);cyl(0.04,0.85,0x1a1c22,0,0.06,-0.95,gg);
+   cyl(0.065,0.42,0x111318,0,0.22,-0.34,gg);box(0.05,0.1,0.06,0x111318,0,0.13,-0.24,gg);box(0.05,0.1,0.06,0x111318,0,0.13,-0.46,gg);
+   box(0.08,0.26,0.12,0x3a322a,0,-0.16,-0.1,gg);box(0.09,0.2,0.16,0x5a4c38,0,-0.04,0.18,gg);
+   const bp1=box(0.04,0.34,0.04,0x111318,-0.09,-0.2,-0.72,gg);bp1.rotation.z=0.35;
+   const bp2=box(0.04,0.34,0.04,0x111318,0.09,-0.2,-0.72,gg);bp2.rotation.z=-0.35;
+   for(const k in parts.guns)parts.guns[k].visible=(k==='rifle');
+   parts.gun=gun;
    const tip=new THREE.Object3D();tip.position.set(0,0.04,-0.78);gun.add(tip);parts.gunTip=tip}
   else{sh.rotation.x=-0.85;el.rotation.x=-0.7}
   parts[side>0?'armR':'armL']=sh;parts[side>0?'elR':'elL']=el});
@@ -459,7 +504,7 @@ function syncScene(){if(!state)return;
  state.players.forEach((p,i)=>{if(!playerMeshes[p.id]){playerMeshes[p.id]=makeCharacter(i===0?0x38bdf8:0xffb02e);scene.add(playerMeshes[p.id])}
   playerMeshes[p.id].visible=p.alive;
   if(p.id!==you)playerMeshes[p.id].traverse(o=>{if(o.material&&o.material.transparent&&o.material.opacity<0.9)o.material.opacity=1}); // dusra banda kabhi fade nahi
-  const _gp=playerMeshes[p.id].userData.parts;if(_gp&&_gp.gun)_gp.gun.scale.set(1,1,p.weapon==='awm'?1.9:p.weapon==='rifle'?1.15:0.8); // AWM lambi sniper dikhe
+  const _gp=playerMeshes[p.id].userData.parts;if(_gp&&_gp.guns)for(const k in _gp.guns)_gp.guns[k].visible=(k===p.weapon); // hath me wahi gun dikhe jo select hai
   drawPlate(playerMeshes[p.id],p.name,p.hp,p.id!==you&&p.alive)}); // dusre bande ke upar naam + health chhota
  while(wallMeshes.length<state.walls.length){
   const iceTex=canvasTexture((g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#eaf9ff');gr.addColorStop(0.5,'#7fd4f7');gr.addColorStop(1,'#2e9fd8');
@@ -761,4 +806,52 @@ function tryShoot(){if(!state||state.state!=='playing')return;
   shake=Math.max(shake,myWeapon==='awm'?0.16:myWeapon==='revolver'?0.09:0.045);
   if(localPos){spawnTracer(localPos.x,1.5,localPos.z,yaw,null,tracerLen());spawnFlash(localPos.x,1.5,localPos.z,yaw)}
   s.emit('shoot',{yaw,pitch:aimElevation()})}}
+
+// ---------- BUTTON SETTING (layout editor) ----------
+const EDITABLE=['joy','fire','gloo','jump','crouch','scopeBtn','reloadBtn','speedBtn'];
+let layout={},editing=false,selBtn=null,wasInGame=false;
+try{layout=JSON.parse(localStorage.getItem('rtf1v1Layout')||'{}')}catch(e){layout={}}
+function baseSize(el){const r=el.getBoundingClientRect();return Math.max(r.width,r.height)}
+function applyLayout(){for(const id of EDITABLE){const el=$(id),L=layout[id];if(!el)continue;
+  if(!L){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height='';continue}
+  const size=(L.base||100)*(L.scale||1);
+  el.style.width=size+'px';el.style.height=size+'px';
+  el.style.left=(L.x/100*innerWidth-size/2)+'px';el.style.top=(L.y/100*innerHeight-size/2)+'px';
+  el.style.right='auto';el.style.bottom='auto';
+  if(id==='joy'){const st=$('stick');st.style.width=st.style.height=(size*0.42)+'px';
+   if(!joyId){st.style.left='';st.style.top=''}}}}
+addEventListener('resize',()=>applyLayout());
+function saveLayout(){try{localStorage.setItem('rtf1v1Layout',JSON.stringify(layout))}catch(e){}}
+function openEditor(){editing=true;wasInGame=$('game').style.display==='block'&&!!state;
+ document.body.classList.add('editing');$('editBar').style.display='block';
+ $('lobby').style.display='none';$('game').style.display='block';applyLayout();
+ feedMsg('⚙️ Button kheench kar jagah set karo')}
+function closeEditor(){editing=false;document.body.classList.remove('editing');
+ $('editBar').style.display='none';saveLayout();applyLayout();
+ if(!wasInGame){$('game').style.display='none';$('lobby').style.display='flex'}}
+$('lobbyGear').onclick=openEditor;$('gearBtn').onclick=e=>{e.stopPropagation();openEditor()};
+$('editDone').onclick=closeEditor;
+$('editReset').onclick=()=>{layout={};saveLayout();applyLayout();
+ EDITABLE.forEach(id=>$(id).classList.remove('selBtn'));selBtn=null;feedMsg('Button reset ho gaye')};
+$('btnSize').oninput=e=>{const v=+e.target.value;$('btnSizeVal').textContent=v+'%';
+ if(selBtn){const el=$(selBtn);if(!layout[selBtn]){const r=el.getBoundingClientRect();
+   layout[selBtn]={x:(r.left+r.width/2)/innerWidth*100,y:(r.top+r.height/2)/innerHeight*100,base:baseSize(el),scale:1}}
+  layout[selBtn].scale=v/100;applyLayout()}};
+EDITABLE.forEach(id=>{const el=$(id);let drag=null;
+ el.addEventListener('pointerdown',e=>{if(!editing)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  selBtn=id;EDITABLE.forEach(i=>$(i).classList.toggle('selBtn',i===id));
+  const r=el.getBoundingClientRect();
+  if(!layout[id])layout[id]={x:(r.left+r.width/2)/innerWidth*100,y:(r.top+r.height/2)/innerHeight*100,base:baseSize(el),scale:1};
+  $('btnSize').value=Math.round((layout[id].scale||1)*100);
+  $('btnSizeVal').textContent=$('btnSize').value+'%';
+  drag={pid:e.pointerId,dx:e.clientX-(r.left+r.width/2),dy:e.clientY-(r.top+r.height/2)};
+  try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
+ el.addEventListener('pointermove',e=>{if(!editing||!drag||e.pointerId!==drag.pid)return;
+  e.preventDefault();e.stopPropagation();
+  layout[id].x=Math.max(2,Math.min(98,(e.clientX-drag.dx)/innerWidth*100));
+  layout[id].y=Math.max(4,Math.min(96,(e.clientY-drag.dy)/innerHeight*100));
+  applyLayout()},true);
+ ['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{drag=null},true))});
+applyLayout();
 </script></body></html>
