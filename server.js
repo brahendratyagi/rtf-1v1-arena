@@ -4,13 +4,15 @@ const app=express();const server=http.createServer(app);// v13 connection fix: p
 const io=new Server(server,{pingInterval:10000,pingTimeout:30000,transports:['websocket','polling'],
  connectionStateRecovery:{maxDisconnectionDuration:60000,skipMiddlewares:true}});
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:14}));
-// v12: AWM sniper + scope; headshot sirf bilkul head me lage tab (tight exact zone), body har gun 20-25
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:15}));
+// v15 FF research damage (base stats, sources me thoda farak hai): M500 67/5, Desert Eagle 90/7,
+// AC80 71/10 (lagatar dusri hit par +20 bonus, FF additional-damage trait), AWM 150/5 (kuch source 90 kehte hain).
+// Headshot har gun 200 = ek goli kill (user rule). Body damage ab FF jaisa zyada hai, purana 20-25 rule gaya.
 const WEAPONS={
- revolver:{name:'M500',dmgMin:23,dmgMax:25,head:200,rate:650,mag:6,reload:1700},
- pistol:{name:'Desert Eagle',dmgMin:21,dmgMax:24,head:200,rate:260,mag:12,reload:1100},
- rifle:{name:'AC80',dmgMin:20,dmgMax:23,head:200,rate:115,mag:30,reload:1500},
- awm:{name:'AWM',dmgMin:23,dmgMax:25,head:200,rate:1600,mag:5,reload:2600}}; // AWM slow fire, body phir bhi 20-25 rule me
+ revolver:{name:'M500',dmg:67,head:200,rate:650,mag:5,reload:1700},
+ pistol:{name:'Desert Eagle',dmg:90,head:200,rate:350,mag:7,reload:1100},
+ rifle:{name:'AC80',dmg:71,head:200,rate:450,mag:10,reload:1500},
+ awm:{name:'AWM',dmg:150,head:200,rate:1600,mag:5,reload:2600}};
 const rooms=new Map();
 function code(){let c;do{c=String(Math.floor(100000+Math.random()*900000))}while(rooms.has(c));return c}
 const SPAWNS=[{x:8,z:24,yaw:0.32},{x:-8,z:-24,yaw:Math.PI+0.32}];
@@ -50,9 +52,10 @@ function depenetrate(p,walls){for(let iter=0;iter<3;iter++){let moved=false;
    p.x=w.x+u*l.ax+v*l.nx;p.z=w.z+u*l.az+v*l.nz}
   if(!moved)break}
  p.x=clamp(p.x,-30,30);p.z=clamp(p.z,-30,30)}
-function newPlayer(id,name,i){return {id,token:crypto.randomUUID(),name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30,awm:5},reloadingUntil:0,lastShot:0}}
+function newPlayer(id,name,i){return {id,token:crypto.randomUUID(),name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{revolver:5,pistol:7,rifle:10,awm:5},reloadingUntil:0,lastShot:0}}
 const r3=v=>Math.round(v*1000)/1000;
-function pub(r){return {code:r.code,state:r.state,round:r.round,target:r.target,
+function pub(r){const win=r.state==='finished'&&r.players.length?r.players.reduce((a,b)=>a.score>b.score?a:b):null;
+ return {code:r.code,state:r.state,round:r.round,target:r.target,winnerId:win?win.id:null,winnerName:win?win.name:null,
  walls:r.walls.map(w=>({x:r3(w.x),z:r3(w.z),yaw:r3(w.yaw),owner:w.owner})),
  timeLeft:r.roundEndsAt?Math.max(0,Math.ceil((r.roundEndsAt-Date.now())/1000)):100,roundEndsAt:r.roundEndsAt||0,serverNow:Date.now(),
  players:r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,score:p.score,hp:p.hp,x:r3(p.x),z:r3(p.z),yaw:r3(p.yaw),alive:p.alive,gloo:p.gloo,glooEquipped:!!p.glooEquipped,crouch:p.crouch,sprinting:p.sprinting,autoRun:!!p.autoRun,stamina:Math.round(p.stamina),weapon:p.weapon,ammo:p.ammo[p.weapon],mag:WEAPONS[p.weapon].mag,reloading:Date.now()<p.reloadingUntil}))}}
@@ -69,7 +72,7 @@ function endMatch(r,reason,winner,left){clearRoomTimers(r);if(r.graceTo){clearTi
  io.to(r.code).emit('matchEnd',{reason:reason||'ended',winner:winner?winner.name:null,scores});
  emit(r)}
 function reset(r){const s=SPAWNS;
- r.players.forEach((p,i)=>{p.x=s[i].x;p.z=s[i].z;p.yaw=s[i].yaw;p.hp=200;p.alive=true;p.gloo=3;p.glooEquipped=false;p.crouch=false;p.sprinting=false;p.autoRun=false;p.stamina=100;p.weapon='rifle';p.lastShot=0;p.ammo={revolver:6,pistol:12,rifle:30,awm:5};p.reloadingUntil=0});
+ r.players.forEach((p,i)=>{p.x=s[i].x;p.z=s[i].z;p.yaw=s[i].yaw;p.hp=200;p.alive=true;p.gloo=3;p.glooEquipped=false;p.crouch=false;p.sprinting=false;p.autoRun=false;p.stamina=100;p.weapon='rifle';p.lastShot=0;p.ammo={revolver:5,pistol:7,rifle:10,awm:5};p.reloadingUntil=0});
  r.walls=[];r.roundEndsAt=Date.now()+100000}
 function segBlock(x1,z1,x2,z2,w){const wx=Math.cos(w.yaw),wz=-Math.sin(w.yaw);
  const ax=w.x-wx*2.6,az=w.z-wz*2.6,bx=w.x+wx*2.6,bz=w.z+wz*2.6;
@@ -77,26 +80,26 @@ function segBlock(x1,z1,x2,z2,w){const wx=Math.cos(w.yaw),wz=-Math.sin(w.yaw);
  const t=((ax-x1)*(bz-az)-(az-z1)*(bx-ax))/d;const u=((ax-x1)*(z2-z1)-(az-z1)*(x2-x1))/d;
  return t>0&&t<1&&u>0&&u<1}
 // Goli diwaar/container/crate/gloo ke paar NA mare: asli shot ray par pehle obstacle check
-function shotBlocked(p,t,shotYaw,shotPitch,walls){
- const fx=-Math.sin(shotYaw),fz=-Math.cos(shotYaw),eyeY=1.62,dy=Math.tan(shotPitch);
- const dist=Math.hypot(t.x-p.x,t.z-p.z);
- const tProj=(t.x-p.x)*fx+(t.z-p.z)*fz; // bande tak ray par doori
+function shotBlocked(p,t,shotYaw,shotPitch,walls,org){
+ const fx=-Math.sin(shotYaw),fz=-Math.cos(shotYaw),eyeY=org?org.y:1.62,dy=Math.tan(shotPitch);
+ const ox=org?org.x:p.x,oz=org?org.z:p.z;
+ const tProj=(t.x-ox)*fx+(t.z-oz)*fz; // bande tak ray par doori (camera origin se)
  if(tProj<=0)return null;
  const limit=tProj-0.25; // bande ke shareer ki motai tak chhoot
  let best=null;
  const testBox=(cx,cz,hw,hd,h,rotYaw)=>{
-  let ox=p.x-cx,oz=p.z-cz,dx=fx,dz=fz;
+  let ox2=ox-cx,oz2=oz-cz,dx=fx,dz=fz;
   if(rotYaw){const ax=Math.cos(rotYaw),az=-Math.sin(rotYaw),nx=-Math.sin(rotYaw),nz=-Math.cos(rotYaw);
-   const lox=ox*ax+oz*az,loz=ox*nx+oz*nz,ldx=dx*ax+dz*az,ldz=dx*nx+dz*nz;ox=lox;oz=loz;dx=ldx;dz=ldz}
+   const lox=ox2*ax+oz2*az,loz=ox2*nx+oz2*nz,ldx=dx*ax+dz*az,ldz=dx*nx+dz*nz;ox2=lox;oz2=loz;dx=ldx;dz=ldz}
   let sMin=0,sMax=limit;
   const slab=(o,d,half)=>{if(Math.abs(d)<1e-9)return o>=-half&&o<=half;
    let a=(-half-o)/d,b=(half-o)/d;if(a>b){const tt=a;a=b;b=tt}
    sMin=Math.max(sMin,a);sMax=Math.min(sMax,b);return sMin<=sMax};
-  if(!slab(ox,dx,hw)||!slab(oz,dz,hd))return;
+  if(!slab(ox2,dx,hw)||!slab(oz2,dz,hd))return;
   if(sMax<=0.05)return; // apne pairon ke paas wali cheez goli na roke
   const y1=eyeY+dy*Math.max(0,sMin),y2=eyeY+dy*sMax;
   if(Math.min(y1,y2)<h&&Math.max(y1,y2)>0){ // goli ki unchai obstacle ke andar se guzarti hai
-   const s=Math.max(0.05,sMin);if(!best||s<best.s)best={s,x:p.x+fx*s,z:p.z+fz*s,y:eyeY+dy*s}}};
+   const s=Math.max(0.05,sMin);if(!best||s<best.s)best={s,x:ox+fx*s,z:oz+fz*s,y:eyeY+dy*s}}};
  for(const o of OBSTACLES)testBox(o.x,o.z,o.hw,o.hd,o.h,0);
  for(const o of ARENA_WALLS)testBox(o.x,o.z,o.hw,o.hd,o.h,0);
  for(const w of walls)testBox(w.x,w.z,2.6,0.2,3.1,w.yaw); // gloo slab bhi roke
@@ -108,7 +111,7 @@ function placeGloo(r,p){if(p.gloo<=0)return false;p.gloo--;p.glooEquipped=false;
 function endRound(r,winner,headshot,reason){if(r.state!=='playing')return;
  if(r.players.length<2){endMatch(r,'disconnect',r.players[0]);return}
  if(winner){winner.score++;io.to(r.code).emit('kill',{killer:winner.name,victim:r.players.find(p=>p!==winner)?.name,headshot:!!headshot,weapon:winner.weapon,reason:reason||'kill'})}
- io.to(r.code).emit('roundEnd',{winner:winner?winner.name:null,headshot:!!headshot,reason:reason||'kill'});
+ io.to(r.code).emit('roundEnd',{winner:winner?winner.name:null,winnerId:winner?winner.id:null,finished:!!(winner&&winner.score>=r.target),headshot:!!headshot,reason:reason||'kill'});
  if(winner&&winner.score>=r.target){r.state='finished'}
  else{r.state='between';clearRoomTimers(r);
   r.betweenTo=setTimeout(()=>{r.betweenTo=null;if(rooms.get(r.code)!==r||r.state!=='between')return;
@@ -176,20 +179,27 @@ io.on('connection',socket=>{
   const shotPitch=typeof d.pitch==='number'?clamp(d.pitch,-0.7,0.7):-0.02; // elevation rad; purane client ke liye body aim
   io.to(r.code).emit('shot',{from:p.id,x:p.x,z:p.z,yaw:shotYaw,weapon:p.weapon,ammo:p.ammo[p.weapon]});
   if(p.ammo[p.weapon]<=0)startReload(r,p);
-  const dx=t.x-p.x,dz=t.z-p.z,dist=Math.hypot(dx,dz);if(dist>75)return;
+  // v15 AIM SYNC: goli CAMERA ray se chalti hai (jo crosshair me dikhe wahi lage).
+  // Client camera origin bhejta hai; server check karta hai origin bande ke paas hi ho (8.5 unit), warna eye origin.
+  let org={x:p.x,y:1.62,z:p.z};
+  if([d.ox,d.oy,d.oz].every(v=>typeof v==='number'&&isFinite(v))&&Math.hypot(d.ox-p.x,d.oz-p.z)<=8.5&&d.oy>=0.4&&d.oy<=5.5)
+   org={x:d.ox,y:d.oy,z:d.oz};
+  const dx=t.x-org.x,dz=t.z-org.z,dist=Math.hypot(dx,dz);if(dist>85)return;
   const fx=-Math.sin(shotYaw),fz=-Math.cos(shotYaw);
   // v13 HIT ZONE poori body: goli bande ke plane par kahan lagi (side offset + unchai) wahi hisaab.
   // Pair/baanh/kandha/pet/sir — sab par damage. Headshot SIRF bilkul head box (0.5x0.54) ke andar.
   const tProj=dx*fx+dz*fz;if(tProj<=0)return;               // banda peeche hai to miss
   const lat=dx*Math.cos(shotYaw)-dz*Math.sin(shotYaw);       // crosshair se side kitna hata
-  const yHit=1.62+Math.tan(shotPitch)*tProj;                 // bande par goli ki unchai
+  const yHit=org.y+Math.tan(shotPitch)*tProj;                 // bande par goli ki unchai (camera ray)
   const headY=t.crouch?1.78:2.3;
   const headshot=Math.abs(lat)<=0.25&&yHit>=headY-0.27&&yHit<=headY+0.27; // exact head hi
   const bodyHit=Math.abs(lat)<=0.58&&yHit>=-0.05&&yHit<=(t.crouch?2.25:2.75); // poora shareer, pair se baal tak
   if(!headshot&&!bodyHit)return;
-  const blocked=shotBlocked(p,t,shotYaw,shotPitch,r.walls); // diwaar/container/gloo ke paar goli nahi
+  const blocked=shotBlocked(p,t,shotYaw,shotPitch,r.walls,org); // diwaar/container/gloo ke paar goli nahi
   if(blocked){io.to(r.code).emit('shotBlocked',{from:p.id,x:blocked.x,z:blocked.z,y:blocked.y});return}
-  const dmg=headshot?200:(w.dmgMin+Math.floor(Math.random()*(w.dmgMax-w.dmgMin+1))); // body hamesha 20-25
+  let dmg=headshot?200:w.dmg; // FF body damage; headshot ek goli kill
+  if(!headshot&&p.weapon==='rifle'){ // AC80 additional damage: lagatar hit (2.5s ke andar) par +20
+   if(now-(p.lastAc80Hit||0)<2500)dmg+=20;p.lastAc80Hit=now}
   t.hp=Math.max(0,t.hp-dmg);
   io.to(r.code).emit('hit',{target:t.id,from:p.id,dmg,headshot,zone:headshot?'head':'body',hp:t.hp,weapon:p.weapon,x:t.x,z:t.z});
   emit(r);
@@ -235,4 +245,4 @@ setInterval(()=>{tickN++;for(const r of rooms.values()){try{
  if(r.state==='playing'||r.state==='between'||r.state==='countdown'||tickN%10===0)
   io.to(r.code).emit('state',pub(r));
  }catch(e){console.error('room tick error',r.code,e)}}},50); // v13: state 20Hz (pehle 30Hz) — mobile net par halka
-const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v14 on',PORT));
+const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v15 on',PORT));
