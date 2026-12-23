@@ -79,31 +79,37 @@ body.scoped #cross{transform:translate(-50%,-50%) scale(1.7)}
  #lobby input{padding:15px;font-size:17px}
  .code{font-size:40px}}
 @media(orientation:landscape){
- #minimap{width:21vmin;height:21vmin;left:2vmin;top:2vmin;border-radius:2vmin}
- #killfeed{top:25vmin;left:2vmin;font-size:2.2vmin}
+ /* v15 default HUD screenshot wali jagah par lock (setting se badal sakte ho, Reset = yahi) */
+ #minimap{width:20vmin;height:20vmin;left:1.5vmin;top:2vmin;border-radius:2vmin}
+ #killfeed{top:24vmin;left:2vmin;font-size:2.2vmin}
+ #sens{left:23vmin;top:2vmin;bottom:auto;font-size:2vmin;padding:1vmin 1.6vmin}
+ #sens input{width:16vmin}
+ #gearBtn{left:42vmin;top:2vmin;bottom:auto;width:9.5vmin;height:9.5vmin;font-size:4.5vmin}
  #topbar{top:1.6vmin;padding:1vmin 3vmin;min-width:34vmin;border-radius:2.4vmin}
  #scoreLine{font-size:3.6vmin}#timerLine{font-size:2.6vmin}#objLine{font-size:1.8vmin}
- #weaponBox{right:2vmin;top:2vmin;padding:1.2vmin 2vmin;border-radius:2.4vmin}
+ #weaponBox{right:1.5vmin;top:2vmin;padding:1.2vmin 2vmin;border-radius:2.4vmin}
  #weaponName{font-size:2.8vmin}#ammoLine{font-size:3.8vmin}#reloadLine{font-size:2vmin;min-height:2.4vmin}
  .wepBtns button{padding:1.1vmin 1.5vmin;font-size:2vmin;border-radius:1.4vmin}
- #joy{left:4vmin;bottom:5vmin;width:25vmin;height:25vmin;border-width:.45vmin}
- #stick{width:10.5vmin;height:10.5vmin;left:7vmin;top:7vmin}
- #gloo{left:5vmin;bottom:33vmin;right:auto;width:15vmin;height:15vmin;font-size:2.7vmin}
- #speedBtn{left:31vmin;bottom:26vmin;width:14vmin;height:14vmin;font-size:2.5vmin}
- #fire{right:5vmin;bottom:7vmin;width:21vmin;height:21vmin;font-size:3.8vmin}
- #scopeBtn{right:7vmin;bottom:31vmin;width:13vmin;height:13vmin;font-size:2.4vmin}
- #jump{right:29vmin;bottom:9vmin;width:13vmin;height:13vmin;font-size:2.4vmin}
- #crouch{right:19vmin;bottom:31vmin;width:13vmin;height:13vmin;font-size:2.3vmin}
- #reloadBtn{right:35vmin;bottom:25vmin;width:11vmin;height:11vmin;font-size:2.2vmin}
+ #joy{left:6%;bottom:4%;width:26vmin;height:26vmin;border-width:.45vmin}
+ #stick{width:11vmin;height:11vmin;left:7.2vmin;top:7.2vmin}
+ #gloo{left:0.5%;bottom:34%;right:auto;width:15.5vmin;height:15.5vmin}
+ #speedBtn{left:13.5%;bottom:34%;width:15.5vmin;height:15.5vmin}
+ #fire{right:7%;bottom:7%;width:20vmin;height:20vmin}
+ #scopeBtn{right:1.5%;bottom:43%;width:13.5vmin;height:13.5vmin}
+ #jump{right:1.5%;bottom:25%;width:13.5vmin;height:13.5vmin}
+ #crouch{right:1.5%;bottom:6%;width:13.5vmin;height:13.5vmin}
+ #reloadBtn{right:32%;bottom:60%;width:10.5vmin;height:10.5vmin}
  #healthBox{bottom:2.4vmin;width:36vmin}#healthNum{font-size:2.9vmin}
  #healthBarBg{height:2.6vmin}#stamBg{height:1.4vmin}
- #sens{left:25vmin;top:2vmin;bottom:auto;font-size:2vmin;padding:1vmin 1.6vmin}
- #sens input{width:17vmin}
  #banner{font-size:9vmin;top:16%}
 }
 
-#gearBtn{position:absolute;left:12px;bottom:12px;z-index:8;width:52px;height:52px;border-radius:50%;background:rgba(20,24,36,.88);color:#fff;font-size:24px;padding:0;margin:0;border:2px solid rgba(255,255,255,.55)}
+#gearBtn{position:absolute;left:158px;top:12px;bottom:auto;z-index:8;width:52px;height:52px;border-radius:50%;background:rgba(20,24,36,.88);color:#fff;font-size:24px;padding:0;margin:0;border:2px solid rgba(255,255,255,.55)}
 #lobbyGear{width:100%;background:#2a3247;color:#fff}
+.btn svg{width:56%;height:56%;display:block;margin:6% auto 0;pointer-events:none}
+.btn .btnLabel{display:block;font-size:1.9vmin;font-weight:900;letter-spacing:.4px;pointer-events:none;line-height:1.05}
+#gloo .btnLabel{font-size:2.1vmin}#fire .btnLabel{font-size:2.6vmin}
+.wepBtns button small{font-size:1.5vmin;opacity:.85;font-weight:800}
 #editBar{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(10,13,20,.95);padding:10px 14px;text-align:center;border-bottom:2px solid #ffb02e}
 #editBar b{color:#ffb02e}#editBar button{padding:10px 16px;font-size:15px;margin:4px}
 #editBar input[type=range]{width:min(300px,55vw);padding:0;margin:6px;vertical-align:middle}
@@ -118,25 +124,25 @@ body.editing .selBtn{outline:4px solid #ff3b30!important}
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
 <button id="join" class="alt">Room Join Karo</button>
 <div id="roomBox" style="display:none"><div>Room Code dost ko bhejo:</div><div class="code" id="roomCode"></div><div id="players"></div>
-<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill, body par 20-25 damage. FIRE dabaye hue upar/side drag karo = aim usi ke saath ghumega (drag headshot). GLOO pehle dabao = hath me aayega, phir FIRE dabao to lag jayega. SCOPE button FIRE ke upar hai — AWM par zyada zoom, dusri gun par halka. Headshot sirf tab jab goli bilkul head me lage.</div></div>
+<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill. Body damage FF jaisa: M500 67, Desert Eagle 90, AC80 71 (lagatar hit +20), AWM 150. FIRE dabaye hue upar/side drag karo = aim usi ke saath ghumega (drag headshot). GLOO pehle dabao = hath me aayega, phir FIRE dabao to lag jayega. SCOPE button FIRE ke upar hai — AWM par zyada zoom, dusri gun par halka. Headshot sirf tab jab goli bilkul head me lage.</div></div>
 <button id="lobbyGear">⚙️ Button Setting — button apni jagah set karo</button><div id="msg"></div></div></div>
 
 <div id="game"><canvas id="cv"></canvas><div id="speedFx"></div><div id="hurtFx"></div><div id="scopeOverlay"></div><div id="cross"></div>
 <canvas id="minimap" width="236" height="236"></canvas>
 <div id="topbar"><div id="scoreLine"></div><div id="timerLine">01:40</div><div id="objLine">OBJECTIVE: PEHLE 5 ROUND JEETO</div></div>
-<div id="weaponBox"><div id="weaponName">AC80</div><div id="ammoLine">30 / 30</div><div id="reloadLine"></div>
-<div class="wepBtns"><button data-wep="revolver" class="" title="M500"><svg viewBox="0 0 64 24"><path d="M4 8h34l3 4H22l-2 8h-6l3-8H8z" fill="currentColor"/><circle cx="20" cy="11" r="4.5" fill="currentColor"/><rect x="38" y="6" width="22" height="5" fill="currentColor"/></svg><span>M500</span></button><button data-wep="pistol" class="" title="Desert Eagle"><svg viewBox="0 0 64 24"><path d="M6 5h46v6H24l3 10h-8l-4-10H9z" fill="currentColor"/><rect x="50" y="7" width="10" height="4" fill="currentColor"/></svg><span>Desert Eagle</span></button><button data-wep="rifle" class="on" title="AC80"><svg viewBox="0 0 64 24"><path d="M2 10h14l4-4h26l14 3v4H38l-2 8h-6l1-8H18l-3 6H8l2-6H2z" fill="currentColor"/><rect x="26" y="2" width="12" height="4" fill="currentColor"/></svg><span>AC80</span></button><button data-wep="awm" class="" title="AWM"><svg viewBox="0 0 64 24"><path d="M0 12h16l5-3h20l23 2v3H40l-1 7h-5l0-7H20l-4 5H9l3-5H0z" fill="currentColor"/><rect x="24" y="4" width="16" height="5" rx="2" fill="currentColor"/><path d="M46 14l4 8h-4l-3-8z" fill="currentColor"/></svg><span>AWM</span></button></div></div>
+<div id="weaponBox"><div id="weaponName">AC80</div><div id="ammoLine">10 / 10</div><div id="reloadLine"></div>
+<div class="wepBtns"><button data-wep="revolver" class="" title="M500"><svg viewBox="0 0 64 24"><path d="M4 8h34l3 4H22l-2 8h-6l3-8H8z" fill="currentColor"/><circle cx="20" cy="11" r="4.5" fill="currentColor"/><rect x="38" y="6" width="22" height="5" fill="currentColor"/></svg><span>M500</span><small>DMG 67</small></button><button data-wep="pistol" class="" title="Desert Eagle"><svg viewBox="0 0 64 24"><path d="M6 5h46v6H24l3 10h-8l-4-10H9z" fill="currentColor"/><rect x="50" y="7" width="10" height="4" fill="currentColor"/></svg><span>Desert Eagle</span><small>DMG 90</small></button><button data-wep="rifle" class="on" title="AC80"><svg viewBox="0 0 64 24"><path d="M2 10h14l4-4h26l14 3v4H38l-2 8h-6l1-8H18l-3 6H8l2-6H2z" fill="currentColor"/><rect x="26" y="2" width="12" height="4" fill="currentColor"/></svg><span>AC80</span><small>DMG 71</small></button><button data-wep="awm" class="" title="AWM"><svg viewBox="0 0 64 24"><path d="M0 12h16l5-3h20l23 2v3H40l-1 7h-5l0-7H20l-4 5H9l3-5H0z" fill="currentColor"/><rect x="24" y="4" width="16" height="5" rx="2" fill="currentColor"/><path d="M46 14l4 8h-4l-3-8z" fill="currentColor"/></svg><span>AWM</span><small>DMG 150</small></button></div></div>
 <div id="killfeed"></div><div id="banner"></div><div id="hitmark"></div>
 <div id="sens">Sensitivity <span id="sensVal">185</span><br><input type="range" id="sensRange" min="40" max="340" value="185"></div>
 <div id="joy"><div id="stick"></div></div>
 <div id="healthBox"><div id="healthNum">200 / 200</div><div id="healthBarBg"><div id="healthBar"></div></div><div id="stamBg"><div id="stamBar"></div></div></div>
-<button class="btn" id="speedBtn">⚡<br>AUTO<br>RUN</button>
-<button class="btn" id="gloo">GLOO<br><span id="glooN">3</span></button>
-<button class="btn" id="reloadBtn">RELOAD</button>
-<button class="btn" id="crouch">CROUCH</button>
-<button class="btn" id="jump">JUMP</button>
-<button class="btn" id="scopeBtn">🔭<br>SCOPE</button>
-<button class="btn" id="fire">FIRE</button>
+<button class="btn" id="speedBtn" title="AUTO RUN"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="10" r="6" fill="currentColor" stroke="none"/><path d="M38 20 L28 32 L36 40 L32 54 M28 32 L16 38 M36 40 L48 46 L52 56 M38 20 L50 26 L58 22 M38 20 L26 26 L18 22"/></svg><span class="btnLabel">AUTO RUN</span></button>
+<button class="btn" id="gloo" title="GLOO <span id="glooN">3</span>"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4"><path d="M10 12h44v40H10z M10 25h44 M10 39h44 M25 12v13 M40 12v13 M32 25v14 M18 39v13 M46 39v13"/></svg><span class="btnLabel">GLOO <span id="glooN">3</span></span></button>
+<button class="btn" id="reloadBtn" title="RELOAD"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M52 32a20 20 0 1 1-6-14"/><path d="M48 6v14H34" fill="none"/></svg><span class="btnLabel">RELOAD</span></button>
+<button class="btn" id="crouch" title="CROUCH"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="14" r="6" fill="currentColor" stroke="none"/><path d="M24 22 L34 34 L46 36 M34 34 L30 48 L42 52 M24 22 L14 32"/></svg><span class="btnLabel">CROUCH</span></button>
+<button class="btn" id="jump" title="JUMP"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="12" r="6" fill="currentColor" stroke="none"/><path d="M28 20 L26 34 L16 46 M26 34 L38 42 L44 54 M28 22 L40 14 M28 22 L16 28"/><path d="M54 42V16 M46 24l8-9 8 9"/></svg><span class="btnLabel">JUMP</span></button>
+<button class="btn" id="scopeBtn" title="SCOPE"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4"><circle cx="32" cy="32" r="18"/><path d="M32 4v16 M32 44v16 M4 32h16 M44 32h16"/><circle cx="32" cy="32" r="2.5" fill="currentColor"/></svg><span class="btnLabel">SCOPE</span></button>
+<button class="btn" id="fire" title="FIRE"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4"><circle cx="32" cy="30" r="17"/><circle cx="32" cy="30" r="8"/><path d="M32 4v12 M32 44v12 M6 30h12 M46 30h12"/></svg><span class="btnLabel">FIRE</span></button>
 <button id="rematch">Phir Se Khelo</button><button id="gearBtn" title="Button setting">⚙️</button></div>
 <div id="editBar"><b>⚙️ Button Setting</b> — button ko ungli se kheench kar jagah badlo, tap karke select karo phir size badlo<br>Size <input type="range" id="btnSize" min="55" max="170" value="100"><span id="btnSizeVal">100%</span><button id="editDone">✅ Save Karo</button><button id="editReset" class="alt">Reset</button></div>
 
@@ -230,16 +236,13 @@ s.on('room',r=>{room=r;state=r;lastStateAt=Date.now();onState(r,true);
   matchEnded=false;finishedKey='';$('rematch').style.display='none';startGame()}
  if(r.state==='lobby'&&$('game').style.display==='block'&&!matchEnded)
   showMatchEnd('MATCH KHATM','Match khatm ho gaya. Lobby me ja kar phir se khelo.');
- if(r.state==='finished'&&r.players.length){const w=r.players.reduce((a,b)=>a.score>b.score?a:b);const win=w.id===you;
-  const key=r.code+'_'+r.players.map(p=>p.name+p.score).join('_');
-  $('banner').textContent=win?'VICTORY':'DEFEAT';$('banner').className=win?'':'defeat';
-  $('rematch').textContent='Phir Se Khelo';$('rematch').style.display='block';matchEnded=true;
-  if(win&&finishedKey!==key){finishedKey=key;tone(660,0.25,0.5,'square');
-   setTimeout(()=>tone(880,0.35,0.5,'square'),220)}}});
+ if(r.state==='finished')showFinished(r)});
 s.on('count',n=>{lastStateAt=Date.now();matchEnded=false;startGame();$('banner').className='';$('banner').textContent=n>0?n:'GO!';tone(n>0?440:880,0.18,0.4,'square');if(n===0)setTimeout(()=>$('banner').textContent='',700)});
-s.on('roundEnd',d=>{if(room&&room.state==='finished')return;$('banner').className='';
- $('banner').textContent=d.winner?((d.headshot?'HEADSHOT! ':'')+d.winner+' ROUND JEETA'):'DRAW';
- setTimeout(()=>{if(room&&room.state!=='finished')$('banner').textContent=''},2100)});
+s.on('roundEnd',d=>{if(d.finished){const win=d.winnerId===you;
+   $('banner').textContent=win?'VICTORY':'DEFEAT';$('banner').className=win?'':'defeat';return}
+  if(room&&room.state==='finished')return;$('banner').className='';
+  $('banner').textContent=d.winner?((d.headshot?'HEADSHOT! ':'')+d.winner+' ROUND JEETA'):'DRAW';
+  setTimeout(()=>{if(room&&room.state!=='finished')$('banner').textContent=''},2100)});
 s.on('kill',d=>{const div=document.createElement('div');
  div.textContent=d.reason==='time'?'⏱ Time up — '+d.killer+' round jeeta':('🔫 '+d.killer+' ➜ '+d.victim+(d.headshot?' (HEADSHOT)':'')+' ['+WEAPON_LABEL[d.weapon]+']');
  const kf=$('killfeed');kf.prepend(div);while(kf.children.length>4)kf.lastChild.remove();setTimeout(()=>div.remove(),6000)});
@@ -255,7 +258,18 @@ s.on('glooPlaced',d=>{const me=state&&state.players.find(p=>p.id===you);const di
 s.on('reloadStart',d=>{if(d.id===you)reloadSound()});
 s.on('oppGone',d=>{feedMsg('⚠ '+(d.name||'Dost')+' ka connection gaya — 60 sec intezaar, wapas aaya to match wahi se chalega')});
 s.on('oppBack',d=>{feedMsg('✅ '+(d.name||'Dost')+' wapas aa gaya — match resume')});
-s.on('state',st=>{state=st;room=st;lastStateAt=Date.now();onState(st,false)});
+s.on('state',st=>{state=st;room=st;lastStateAt=Date.now();onState(st,false);
+ if(st.state==='finished')showFinished(st)});
+// v15: jeetne wale ko VICTORY, haarne wale ko DEFEAT — server winnerId hi sach hai,
+// score compare sirf backup (0-5 par haarne wale ko VICTORY dikhne wala bug band)
+function showFinished(r){if(!r.players||!r.players.length)return;
+ const me=r.players.find(p=>p.id===you),op=r.players.find(p=>p.id!==you);
+ const win=r.winnerId?r.winnerId===you:!!(me&&op&&me.score>op.score);
+ const key=r.code+'_'+r.players.map(p=>p.name+p.score).join('_');
+ $('banner').textContent=win?'VICTORY':'DEFEAT';$('banner').className=win?'':'defeat';
+ $('rematch').textContent='Phir Se Khelo';$('rematch').style.display='block';matchEnded=true;
+ if(win&&finishedKey!==key){finishedKey=key;tone(660,0.25,0.5,'square');
+  setTimeout(()=>tone(880,0.35,0.5,'square'),220)}}
 function onState(st,hard){const me=st.players.find(p=>p.id===you),op=st.players.find(p=>p.id!==you);
  if(st.roundEndsAt){const skew=st.serverNow?(Date.now()-st.serverNow):0;timerEndsAtLocal=st.roundEndsAt+skew}
  timerState=st.state;
@@ -618,10 +632,12 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
    while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
    // Pitch/sir ki taraf bilkul NAHI khinchta — headshot player ke apne drag se hi lagega.
    // Sirf yaw (side) me bande ke paas achha chipakta hai taaki drag headshot smooth lage.
-   const tProj=dx*(-Math.sin(yaw))+dz*(-Math.cos(yaw));
-   const lat=dx*Math.cos(yaw)-dz*Math.sin(yaw);
-   const yHit=1.62+Math.tan(aimElevation())*tProj;
-   aimOn=tProj>0&&Math.abs(lat)<=0.58&&yHit>=-0.05&&yHit<=(oi.crouch?2.25:2.75); // pair se sir tak, jahan aim wahan red
+   const _co=camPos||{x:localPos.x,y:3.35,z:localPos.z};
+   const _dx=oi.x-_co.x,_dz=oi.z-_co.z;
+   const tProj=_dx*(-Math.sin(yaw))+_dz*(-Math.cos(yaw));
+   const lat=_dx*Math.cos(yaw)-_dz*Math.sin(yaw);
+   const yHit=_co.y+Math.tan(aimElevation())*tProj;
+   aimOn=tProj>0&&Math.abs(lat)<=0.58&&yHit>=-0.05&&yHit<=(oi.crouch?2.25:2.75)&&!wallBetween(_co.x,_co.z,oi.x,oi.z); // jo crosshair me, wahi red, wahi lagega
    if(Math.abs(dy)<0.12){
     const near=1-Math.abs(dy)/0.12; // jitna paas, utna chipak
     yaw+=dy*Math.min(1,dt*(1.2+3.2*near*near))}}}
@@ -641,7 +657,8 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
  if(!camPos)camPos=safe.clone();
  camPos.lerp(safe,1-Math.exp(-dt*11));
  if(camInside(camPos))camPos.copy(safe); // gloo camera ke peeche spawn ho gaya to camera turant aage adjust
- const lookT=new THREE.Vector3(localPos.x+fx*12,1.55-pitch*7+jumpY,localPos.z+fz*12);
+ const _el=aimElevation(),_ce=Math.cos(_el);
+ const lookT=new THREE.Vector3(safe.x+fx*_ce*20,safe.y+Math.sin(_el)*20,safe.z+fz*_ce*20); // camera crosshair ray = server goli ray
  if(!lookPos)lookPos=lookT.clone();lookPos.lerp(lookT,1-Math.exp(-dt*16));
  camera.position.copy(camPos);
  if(shake>0.001){camera.position.x+=(Math.random()-0.5)*shake;camera.position.y+=(Math.random()-0.5)*shake;shake*=Math.exp(-dt*11)}
@@ -751,7 +768,7 @@ function moveCollide(p,mx,mz,walls){depenetrateC(p,walls);
   const nx=clampN(p.x+sx,-30,30);if(!hitsAnyC(nx,p.z,walls))p.x=nx;
   const nz=clampN(p.z+sz,-30,30);if(!hitsAnyC(p.x,nz,walls))p.z=nz}
  depenetrateC(p,walls)}
-const FIRE_RATE={revolver:650,pistol:260,rifle:115,awm:1600}; // AWM slow fire
+const FIRE_RATE={revolver:650,pistol:350,rifle:450,awm:1600}; // FF damage ke hisaab se rate // AWM slow fire
 setInterval(()=>{if(!state||state.state!=='playing'){moveMag=0;sprinting=false;return}
  let f=-joy.dy,r=joy.dx;if(keys['w'])f+=1;if(keys['s'])f-=1;if(keys['a'])r-=1;if(keys['d'])r+=1;
  if(autoRun&&joy.dy>0.45)setAutoRun(false); // joystick peeche = auto-run band
@@ -798,19 +815,19 @@ function tryShoot(){if(!state||state.state!=='playing')return;
  if(autoRun)setAutoRun(false); // fire dabate hi auto-run + button rang band, shot lage ya na lage
  const me=state.players.find(p=>p.id===you);if(!me||!me.alive)return;
  if(glooEquipped){setGlooEquipped(false);firing=false; // FIRE = gloo lagao, goli nahi; chhod kar dobara dabane par fire hoga
-  s.emit('shoot',{yaw,pitch:aimElevation()});return}
+  s.emit('shoot',{yaw,pitch:aimElevation(),ox:camera?camera.position.x:undefined,oy:camera?camera.position.y:undefined,oz:camera?camera.position.z:undefined});return}
  const now=Date.now();
- if(me.ammo<=0&&!me.reloading){if(now-lastShotAt>400){emptySound();lastShotAt=now;if(autoRun)setAutoRun(false);s.emit('shoot',{yaw,pitch:aimElevation()})}return}
+ if(me.ammo<=0&&!me.reloading){if(now-lastShotAt>400){emptySound();lastShotAt=now;if(autoRun)setAutoRun(false);s.emit('shoot',{yaw,pitch:aimElevation(),ox:camera?camera.position.x:undefined,oy:camera?camera.position.y:undefined,oz:camera?camera.position.z:undefined})}return}
  if(now-lastShotAt>=FIRE_RATE[myWeapon]){lastShotAt=now;gunSound(myWeapon,1);
   if(autoRun)setAutoRun(false); // fire karte hi auto-run band
   shake=Math.max(shake,myWeapon==='awm'?0.16:myWeapon==='revolver'?0.09:0.045);
   if(localPos){spawnTracer(localPos.x,1.5,localPos.z,yaw,null,tracerLen());spawnFlash(localPos.x,1.5,localPos.z,yaw)}
-  s.emit('shoot',{yaw,pitch:aimElevation()})}}
+  s.emit('shoot',{yaw,pitch:aimElevation(),ox:camera?camera.position.x:undefined,oy:camera?camera.position.y:undefined,oz:camera?camera.position.z:undefined})}}
 
 // ---------- BUTTON SETTING (layout editor) ----------
 const EDITABLE=['joy','fire','gloo','jump','crouch','scopeBtn','reloadBtn','speedBtn'];
 let layout={},editing=false,selBtn=null,wasInGame=false;
-try{layout=JSON.parse(localStorage.getItem('rtf1v1Layout')||'{}')}catch(e){layout={}}
+try{layout=JSON.parse(localStorage.getItem('rtf1v1LayoutV15')||'{}')}catch(e){layout={}}
 function baseSize(el){const r=el.getBoundingClientRect();return Math.max(r.width,r.height)}
 function applyLayout(){for(const id of EDITABLE){const el=$(id),L=layout[id];if(!el)continue;
   if(!L){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height='';continue}
@@ -821,7 +838,7 @@ function applyLayout(){for(const id of EDITABLE){const el=$(id),L=layout[id];if(
   if(id==='joy'){const st=$('stick');st.style.width=st.style.height=(size*0.42)+'px';
    if(!joyId){st.style.left='';st.style.top=''}}}}
 addEventListener('resize',()=>applyLayout());
-function saveLayout(){try{localStorage.setItem('rtf1v1Layout',JSON.stringify(layout))}catch(e){}}
+function saveLayout(){try{localStorage.setItem('rtf1v1LayoutV15',JSON.stringify(layout))}catch(e){}}
 function openEditor(){editing=true;wasInGame=$('game').style.display==='block'&&!!state;
  document.body.classList.add('editing');$('editBar').style.display='block';
  $('lobby').style.display='none';$('game').style.display='block';applyLayout();
