@@ -118,20 +118,20 @@ body.editing .btn,body.editing #joy{outline:3px dashed #ffd54a;outline-offset:2p
 body.editing .selBtn{outline:4px solid #ff3b30!important}
 </style></head><body>
 <div id="rotateOverlay"><div class="phone">📱</div><h2>Phone teda karo</h2><p>Ye game landscape me chalta hai, jaise Free Fire.<br>Phone ko side me ghumao, game apne aap khul jayega.</p></div>
-<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Room yahi seedha phone se banao/join karo — match start hote hi phone teda kar lena. AUTO-RUN button, gloo wall, 4 gun — M500, Desert Eagle, AC80, AWM + SCOPE</div>
+<div id="lobby"><h1>RTF 1v1 CUSTOM</h1><div class="sub">Room yahi seedha phone se banao/join karo — match start hote hi phone teda kar lena. AUTO-RUN button, gloo wall, 4 gun — MP40, Desert Eagle, AC80, AWM + SCOPE</div>
 <div class="card"><input id="name" placeholder="Apna naam likho" maxlength="16">
 <button id="create">Room Banao</button><div style="color:#b8c2d4;margin:10px">— ya dost ke room me jao —</div>
 <input id="joinCode" placeholder="6 digit room code" inputmode="numeric" maxlength="6">
 <button id="join" class="alt">Room Join Karo</button>
 <div id="roomBox" style="display:none"><div>Room Code dost ko bhejo:</div><div class="code" id="roomCode"></div><div id="players"></div>
-<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill. Body damage FF jaisa: M500 67, Desert Eagle 90, AC80 71 (lagatar hit +20), AWM 150. FIRE dabaye hue upar/side drag karo = aim usi ke saath ghumega (drag headshot). GLOO pehle dabao = hath me aayega, phir FIRE dabao to lag jayega. SCOPE button FIRE ke upar hai — AWM par zyada zoom, dusri gun par halka. Headshot sirf tab jab goli bilkul head me lage.</div></div>
+<button id="readyBtn">READY</button><div class="sub">Dono READY = match start. Pehle 5 round jeetne wala winner. Har round 100 second, 3 gloo wall. AUTO-RUN ek baar dabao = banda apne aap bhagega, fire karte hi band ho jayega. HEADSHOT = ek goli me kill. Body damage FF jaisa: MP40 24 (tez auto fire, 20 goli), Desert Eagle 90, AC80 71 (lagatar hit +20), AWM 150. FIRE dabaye hue upar/side drag karo = aim usi ke saath ghumega (drag headshot). GLOO pehle dabao = hath me aayega, phir FIRE dabao to lag jayega. SCOPE button FIRE ke upar hai — AWM par zyada zoom, dusri gun par halka. Headshot sirf tab jab goli bilkul head me lage.</div></div>
 <button id="lobbyGear">⚙️ Button Setting — button apni jagah set karo</button><div id="msg"></div></div></div>
 
 <div id="game"><canvas id="cv"></canvas><div id="speedFx"></div><div id="hurtFx"></div><div id="scopeOverlay"></div><div id="cross"></div>
 <canvas id="minimap" width="236" height="236"></canvas>
 <div id="topbar"><div id="scoreLine"></div><div id="timerLine">01:40</div><div id="objLine">OBJECTIVE: PEHLE 5 ROUND JEETO</div></div>
 <div id="weaponBox"><div id="weaponName">AC80</div><div id="ammoLine">10 / 10</div><div id="reloadLine"></div>
-<div class="wepBtns"><button data-wep="revolver" class="" title="M500"><svg viewBox="0 0 64 24"><path d="M4 8h34l3 4H22l-2 8h-6l3-8H8z" fill="currentColor"/><circle cx="20" cy="11" r="4.5" fill="currentColor"/><rect x="38" y="6" width="22" height="5" fill="currentColor"/></svg><span>M500</span><small>DMG 67</small></button><button data-wep="pistol" class="" title="Desert Eagle"><svg viewBox="0 0 64 24"><path d="M6 5h46v6H24l3 10h-8l-4-10H9z" fill="currentColor"/><rect x="50" y="7" width="10" height="4" fill="currentColor"/></svg><span>Desert Eagle</span><small>DMG 90</small></button><button data-wep="rifle" class="on" title="AC80"><svg viewBox="0 0 64 24"><path d="M2 10h14l4-4h26l14 3v4H38l-2 8h-6l1-8H18l-3 6H8l2-6H2z" fill="currentColor"/><rect x="26" y="2" width="12" height="4" fill="currentColor"/></svg><span>AC80</span><small>DMG 71</small></button><button data-wep="awm" class="" title="AWM"><svg viewBox="0 0 64 24"><path d="M0 12h16l5-3h20l23 2v3H40l-1 7h-5l0-7H20l-4 5H9l3-5H0z" fill="currentColor"/><rect x="24" y="4" width="16" height="5" rx="2" fill="currentColor"/><path d="M46 14l4 8h-4l-3-8z" fill="currentColor"/></svg><span>AWM</span><small>DMG 150</small></button></div></div>
+<div class="wepBtns"><button data-wep="mp40" class="" title="MP40"><svg viewBox="0 0 64 24"><path d="M2 7h8l3 3H48l14 1v3H40l1 9h-5l-1-9H22l-2 5h-5l2-6H8L2 10z" fill="currentColor"/><rect x="14" y="4" width="30" height="3" fill="currentColor"/><rect x="51" y="5" width="3" height="5" fill="currentColor"/><rect x="35" y="13" width="5" height="10" fill="currentColor"/></svg><span>MP40</span><small>DMG 24</small></button><button data-wep="pistol" class="" title="Desert Eagle"><svg viewBox="0 0 64 24"><path d="M6 5h46v6H24l3 10h-8l-4-10H9z" fill="currentColor"/><rect x="50" y="7" width="10" height="4" fill="currentColor"/></svg><span>Desert Eagle</span><small>DMG 90</small></button><button data-wep="rifle" class="on" title="AC80"><svg viewBox="0 0 64 24"><path d="M2 10h14l4-4h26l14 3v4H38l-2 8h-6l1-8H18l-3 6H8l2-6H2z" fill="currentColor"/><rect x="26" y="2" width="12" height="4" fill="currentColor"/></svg><span>AC80</span><small>DMG 71</small></button><button data-wep="awm" class="" title="AWM"><svg viewBox="0 0 64 24"><path d="M0 12h16l5-3h20l23 2v3H40l-1 7h-5l0-7H20l-4 5H9l3-5H0z" fill="currentColor"/><rect x="24" y="4" width="16" height="5" rx="2" fill="currentColor"/><path d="M46 14l4 8h-4l-3-8z" fill="currentColor"/></svg><span>AWM</span><small>DMG 150</small></button></div></div>
 <div id="killfeed"></div><div id="banner"></div><div id="hitmark"></div>
 <div id="sens">Sensitivity <span id="sensVal">185</span><br><input type="range" id="sensRange" min="40" max="340" value="185"></div>
 <div id="joy"><div id="stick"></div></div>
@@ -151,7 +151,7 @@ body.editing .selBtn{outline:4px solid #ff3b30!important}
 <script>
 const s=io({transports:['websocket','polling'],reconnectionAttempts:Infinity,reconnectionDelay:500,reconnectionDelayMax:3000,timeout:20000});
 let you=null,room=null,state=null,yaw=0,pitch=0.12,keys={},joy={dx:0,dy:0},firing=false,sens=185,jumpY=0,jumpV=0,crouch=false,myWeapon='rifle',lastShotAt=0;
-let autoRun=false,sprinting=false,shake=0,hurtFx=0,stepTimer=0,moveMag=0;
+let autoRun=false,sprinting=false,shake=0,recoil=0,hurtFx=0,stepTimer=0,moveMag=0;
 let scoped=false;
 let glooEquipped=false,lastGlooToggleAt=0,glooPreview=null;
 let timerEndsAtLocal=0,timerState='lobby';
@@ -167,7 +167,7 @@ const savedSeat=loadSeat();if(savedSeat){myName=savedSeat.name||'';myCode=savedS
  const ni=document.getElementById('name');if(ni&&myName)ni.value=myName;
  const jc=document.getElementById('joinCode');if(jc)jc.value=myCode}
 const $=id=>document.getElementById(id);
-const WEAPON_LABEL={revolver:'M500',pistol:'Desert Eagle',rifle:'AC80',awm:'AWM'};
+const WEAPON_LABEL={mp40:'MP40',pistol:'Desert Eagle',rifle:'AC80',awm:'AWM'};
 // client prediction (apni position) + opponent interpolation buffer
 let localPos=null,oppBuf=[],oppRender=null,lastRoundSeen=0;
 // ---------- SOUND ----------
@@ -182,7 +182,7 @@ function tone(freq,dur,vol,type,slideTo){const ac=audio();if(!ac)return;const o=
  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,ac.currentTime+dur);
  g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
 function gunSound(weapon,vol){vol=Math.max(0,Math.min(1,vol));
- if(weapon==='revolver'){noiseBurst(0.34,900,0.95*vol);tone(95,0.28,0.7*vol,'sine',42);setTimeout(()=>noiseBurst(0.08,2600,0.25*vol,'highpass'),60)}
+ if(weapon==='mp40'){noiseBurst(0.065,3300,0.52*vol);tone(235,0.055,0.34*vol,'sine',92);setTimeout(()=>noiseBurst(0.025,4200,0.16*vol,'highpass'),28)} // MP40 tez tak-tak
  else if(weapon==='pistol'){noiseBurst(0.16,1900,0.75*vol);tone(150,0.12,0.45*vol,'sine',60)}
  else if(weapon==='awm'){noiseBurst(0.5,650,1*vol);tone(70,0.45,0.9*vol,'sine',34);setTimeout(()=>noiseBurst(0.16,1800,0.3*vol,'highpass'),90)}
  else{noiseBurst(0.11,2400,0.65*vol);tone(180,0.08,0.35*vol,'sine',75)}}
@@ -248,7 +248,7 @@ s.on('kill',d=>{const div=document.createElement('div');
  const kf=$('killfeed');kf.prepend(div);while(kf.children.length>4)kf.lastChild.remove();setTimeout(()=>div.remove(),6000)});
 s.on('shot',d=>{if(d.from===you)return;const me=state&&state.players.find(p=>p.id===you);if(!me)return;
  const dist=Math.hypot(d.x-me.x,d.z-me.z);gunSound(d.weapon,Math.max(0.06,1-dist/60));
- spawnTracer(d.x,1.45,d.z,d.yaw,0xffd54a);spawnFlash(d.x,1.45,d.z,d.yaw)});
+ spawnTracer(d.x,1.45,d.z,d.yaw,0xffd54a);spawnFlash(d.x,1.45,d.z,d.yaw,d.weapon==='mp40'?0.72:d.weapon==='awm'?1.45:1)});
 s.on('hit',d=>{spawnSparks(d.x,d.headshot?2.3:1.3,d.z,d.headshot?0xff5252:0xffc46b);
  if(d.target!==you){hitSound(d.headshot);$('hitmark').textContent=(d.headshot?'🎯 HEADSHOT ':'✕ ')+'-'+d.dmg;setTimeout(()=>$('hitmark').textContent='',650)}
  else{hurtSound();hurtFx=1;shake=Math.max(shake,0.16);$('hitmark').textContent='-'+d.dmg;setTimeout(()=>$('hitmark').textContent='',500)}});
@@ -294,13 +294,13 @@ function startGame(){watchGraceUntil=Date.now()+9000;lastStateAt=Date.now();if($
 let renderer,scene,camera,playerMeshes={},wallMeshes=[],colliders=[],tracers=[],sparks=[],flashes=[],clock=null,camPos=null,lookPos=null,flashLight=null;
 const geoCache={},matCache={};
 function boxGeo(w,h,d){const k=w+'_'+h+'_'+d;if(!geoCache[k])geoCache[k]=new THREE.BoxGeometry(w,h,d);return geoCache[k]}
-function mat(c){if(!matCache[c])matCache[c]=new THREE.MeshLambertMaterial({color:c});return matCache[c]}
-function canvasTexture(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
+function mat(c){if(!matCache[c])matCache[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.68,metalness:0.14});return matCache[c]} // v16 realistic PBR-ish material
+function canvasTexture(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(renderer)t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x8fc0e8,1); // kabhi pura black screen nahi
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.setClearColor(0x8fc0e8,1); // kabhi pura black screen nahi
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  if(renderer.outputEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
- if(renderer.toneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12}
+ if(renderer.toneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18}
  scene=new THREE.Scene();scene.fog=new THREE.Fog(0xa8c4dc,48,135);
  camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.1,260);
  // sky gradient dome
@@ -310,11 +310,12 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
   for(let i=0;i<26;i++){const x=Math.random()*w,y=40+Math.random()*150;g.beginPath();g.ellipse(x,y,60+Math.random()*70,13+Math.random()*10,0,0,7);g.fill()}},1024,512);
  const sky=new THREE.Mesh(new THREE.SphereGeometry(180,20,12),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));
  scene.add(sky);
- scene.add(new THREE.HemisphereLight(0xcfe6ff,0x5a4c38,0.85));
- const sun=new THREE.DirectionalLight(0xfff1d8,1.05);sun.position.set(34,52,20);sun.castShadow=true;
+ scene.add(new THREE.HemisphereLight(0xcfe6ff,0x5a4c38,0.72));
+ const fill=new THREE.DirectionalLight(0xbcd7ff,0.30);fill.position.set(-30,26,-34);scene.add(fill); // v16 dusri taraf halki roshni, kaale hisse kam
+ const sun=new THREE.DirectionalLight(0xfff1d8,1.28);sun.position.set(34,52,20);sun.castShadow=true;
  sun.shadow.mapSize.set(innerWidth>900?2048:1024,innerWidth>900?2048:1024);
  sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
- sun.shadow.camera.near=5;sun.shadow.camera.far=130;sun.shadow.bias=-0.0006;scene.add(sun);
+ sun.shadow.camera.near=5;sun.shadow.camera.far=130;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.025;scene.add(sun);
  flashLight=new THREE.PointLight(0xffc46b,0,14);scene.add(flashLight);
  // floor: detailed concrete + yellow markings
  const floorTex=canvasTexture((g,w,h)=>{g.fillStyle='#83868a';g.fillRect(0,0,w,h);
@@ -325,7 +326,7 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
   g.beginPath();g.moveTo(w/2,38);g.lineTo(w/2,h-38);g.stroke();g.beginPath();g.arc(w/2,h/2,74,0,7);g.stroke();
   g.fillStyle='rgba(232,200,50,.9)';[[70,70],[w-120,70],[70,h-120],[w-120,h-120]].forEach(p=>g.fillRect(p[0],p[1],50,14));
   g.save();g.translate(w/2,h/2);g.rotate(-0.5);g.fillStyle='rgba(255,255,255,.10)';g.font='900 92px Arial';g.textAlign='center';g.fillText('RTF ARENA',0,30);g.restore()},1024,1024);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(64,64),new THREE.MeshLambertMaterial({map:floorTex}));
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(64,64),new THREE.MeshStandardMaterial({map:floorTex,roughness:0.92,metalness:0.03}));
  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  // warehouse walls
  const wallTex=canvasTexture((g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#a7adb5');gr.addColorStop(1,'#767d87');g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -333,7 +334,7 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
   g.fillStyle='#5d646e';g.fillRect(0,h-64,w,64);g.fillStyle='#e8c832';for(let x=0;x<w;x+=86)g.fillRect(x,h-64,42,12);
   g.fillStyle='#bcd9ea';for(let i=0;i<5;i++)g.fillRect(56+i*196,42,136,76);
   g.strokeStyle='rgba(40,48,58,.7)';g.lineWidth=5;for(let i=0;i<5;i++)g.strokeRect(56+i*196,42,136,76)},1024,256);
- const wallMat=new THREE.MeshLambertMaterial({map:wallTex});
+ const wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.78,metalness:0.22});
  [[0,-32,64,1],[0,32,64,1],[-32,0,1,64],[32,0,1,64]].forEach(a=>{
   const m=new THREE.Mesh(boxGeo(a[2],9,a[3]),wallMat);m.position.set(a[0],4.5,a[1]);m.receiveShadow=true;scene.add(m);
   colliders.push({x:a[0],z:a[1],hw:a[2]/2,hd:a[3]/2,h:9})});
@@ -344,7 +345,7 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,w,16);g.fillRect(0,h-16,w,16);
    g.fillStyle='rgba(255,255,255,.82)';g.font='900 46px Arial';g.fillText('RTF CARGO',34,74);
    g.font='700 24px Arial';g.fillText('1V1 • CUSTOM',36,112)},512,256);
-  const cm=new THREE.MeshLambertMaterial({map:tex});const levels=stack?2:1;
+  const cm=new THREE.MeshStandardMaterial({map:tex,roughness:0.62,metalness:0.34});const levels=stack?2:1;
   for(let l=0;l<levels;l++){const m=new THREE.Mesh(boxGeo(9,2.7,3.2),cm);m.position.y=1.35+l*2.72;m.castShadow=true;m.receiveShadow=true;grp.add(m)}
   grp.position.set(x,0,z);grp.rotation.y=rot;scene.add(grp);
   const alongX=Math.abs(Math.cos(rot))>0.5;
@@ -356,7 +357,7 @@ function initThree(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas
   g.strokeStyle='rgba(110,79,42,.55)';g.lineWidth=4;for(let y=32;y<h;y+=42){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
   g.strokeStyle='#6e4f2a';g.lineWidth=15;g.strokeRect(8,8,w-16,h-16);
   g.beginPath();g.moveTo(8,8);g.lineTo(w-8,h-8);g.moveTo(w-8,8);g.lineTo(8,h-8);g.stroke()},256,256);
- const crateMat=new THREE.MeshLambertMaterial({map:crateTex});
+ const crateMat=new THREE.MeshStandardMaterial({map:crateTex,roughness:0.88,metalness:0.02});
  [[-8,-6],[8,-6],[-8,6],[8,6],[-8,-6,1],[8,6,1],[0,-11],[0,11],[-20,-20],[20,20],[20,-20],[-20,20]].forEach(a=>{
   const m=new THREE.Mesh(boxGeo(2.4,2.4,2.4),crateMat);m.position.set(a[0],1.2+(a[2]?2.42:0),a[1]);
   m.castShadow=true;m.receiveShadow=true;scene.add(m);
@@ -415,19 +416,34 @@ function makeCharacter(accent){const g=new THREE.Group(),parts={};
    const gun=new THREE.Group();gun.position.set(0,-0.46,-0.06);gun.scale.set(1.35,1.35,1.35);el.add(gun);parts.guns={};
    function cyl(r,len,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat(c).clone());
     m.material.transparent=true;m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
-   // M500 revolver: chhoti moti, gol cylinder
-   let gg=new THREE.Group();gun.add(gg);parts.guns.revolver=gg;
-   box(0.1,0.14,0.42,0x3a3d46,0,0.03,-0.28,gg);cyl(0.085,0.16,0x8a8f9a,0,0.02,-0.1,gg);
-   box(0.08,0.24,0.11,0x6b4423,0,-0.14,0.02,gg);box(0.05,0.07,0.1,0x111318,0,0.13,-0.46,gg);
+   // MP40 SMG (original model): lambi patli body, neeche lambi seedhi magazine, folding stock, barrel
+   let gg=new THREE.Group();gun.add(gg);parts.guns.mp40=gg;
+   box(0.09,0.13,0.92,0x2b2e35,0,0.04,-0.34,gg);                    // patli lambi receiver
+   box(0.07,0.045,0.72,0x454b57,0,0.125,-0.36,gg);                  // upar wali rib
+   box(0.1,0.16,0.34,0x5a3d24,0,-0.035,-0.52,gg);                   // bakelite handguard
+   cyl(0.032,0.4,0x171a20,0,0.055,-0.98,gg);                        // barrel
+   cyl(0.052,0.13,0x3c424d,0,0.055,-1.14,gg);                       // muzzle nut
+   box(0.035,0.13,0.035,0x111318,0,0.16,-0.92,gg);                  // front sight post
+   box(0.1,0.035,0.035,0x111318,0,0.22,-0.92,gg);                   // front sight guard
+   box(0.07,0.09,0.05,0x111318,0,0.16,-0.02,gg);                    // rear sight
+   box(0.012,0.07,0.2,0x9aa3b2,0.052,0.055,-0.24,gg);               // ejection port chamak
+   cyl(0.025,0.13,0x111318,0.09,0.02,-0.08,gg).rotation.z=Math.PI/2; // charging handle
+   box(0.11,0.14,0.16,0x22252d,0,-0.08,-0.38,gg);                   // magazine well
+   const mpMag=box(0.075,0.5,0.11,0x343a45,0,-0.36,-0.38,gg);mpMag.rotation.x=0.05; // lambi magazine
+   [-0.22,-0.34,-0.46,-0.57].forEach(y=>box(0.085,0.025,0.12,0x171a20,0,y,-0.385,gg)); // mag ribs
+   box(0.08,0.035,0.2,0x111318,0,-0.13,-0.08,gg);                   // trigger guard
+   const mpGrip=box(0.08,0.27,0.11,0x4a3220,0,-0.17,0.05,gg);mpGrip.rotation.x=-0.28; // grip
+   [-0.055,0.055].forEach(x=>box(0.035,0.035,0.42,0x22252d,x,0.02,0.3,gg)); // folding stock rods
+   box(0.15,0.2,0.045,0x2b2e35,0,0.0,0.52,gg);                      // stock butt plate
    // Desert Eagle: badi pistol, chaudi slide
    gg=new THREE.Group();gun.add(gg);parts.guns.pistol=gg;
    box(0.11,0.15,0.58,0x23252c,0,0.06,-0.3,gg);box(0.09,0.1,0.4,0x4a4f5a,0,-0.03,-0.26,gg);
-   box(0.09,0.28,0.13,0x1a1c22,0,-0.16,-0.02,gg);box(0.04,0.08,0.06,0xffb02e,0,0.17,-0.55,gg);
+   box(0.09,0.28,0.13,0x1a1c22,0,-0.16,-0.02,gg);box(0.04,0.08,0.06,0xffb02e,0,0.17,-0.55,gg);box(0.115,0.035,0.3,0x565e6c,0,0.145,-0.34,gg);box(0.05,0.07,0.05,0x111318,0,0.17,-0.08,gg);
    // AC80 rifle: lambi body, mag, handle
    gg=new THREE.Group();gun.add(gg);parts.guns.rifle=gg;
    box(0.1,0.16,0.95,0x2e4a35,0,0.02,-0.42,gg);box(0.07,0.3,0.12,0x1a1c22,0,-0.18,-0.34,gg);
    box(0.08,0.22,0.11,0x23252c,0,-0.14,0.04,gg);box(0.06,0.09,0.34,0x111318,0,0.15,-0.4,gg);
-   cyl(0.035,0.3,0x111318,0,0.05,-0.98,gg);
+   cyl(0.035,0.3,0x111318,0,0.05,-0.98,gg);box(0.04,0.1,0.04,0x111318,0,0.16,-0.86,gg);[-0.12,-0.2,-0.28].forEach(y=>box(0.08,0.025,0.13,0x111318,0,y,-0.34,gg));
    // AWM sniper: sabse lambi barrel, upar scope, bipod — original style
    gg=new THREE.Group();gun.add(gg);parts.guns.awm=gg;
    box(0.1,0.17,0.85,0x4a4238,0,0,-0.3,gg);cyl(0.04,0.85,0x1a1c22,0,0.06,-0.95,gg);
@@ -479,12 +495,12 @@ const flashTex=()=>canvasTexture((g,w,h)=>{const gr=g.createRadialGradient(64,64
  g.fillStyle=gr;g.fillRect(0,0,w,h);
  g.strokeStyle='rgba(255,220,130,.9)';g.lineWidth=7;for(let i=0;i<4;i++){const a=i*Math.PI/2+0.4;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.cos(a)*62,64+Math.sin(a)*62);g.stroke()}},128,128);
 let _flashTex=null;
-function spawnFlash(x,y,z,dirYaw){if(!scene)return;if(!_flashTex)_flashTex=flashTex();
+function spawnFlash(x,y,z,dirYaw,scale){if(!scene)return;if(!_flashTex)_flashTex=flashTex();
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:_flashTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
  const fx=-Math.sin(dirYaw),fz=-Math.cos(dirYaw);
- sp.position.set(x+fx*1.15,y+0.05,z+fz*1.15);const sc=0.9+Math.random()*0.5;sp.scale.set(sc,sc,1);
+ sp.position.set(x+fx*1.15,y+0.05,z+fz*1.15);const sc=(scale||1)*(0.9+Math.random()*0.5);sp.scale.set(sc,sc,1);
  scene.add(sp);flashes.push({m:sp,life:0.06});
- if(flashLight){flashLight.position.copy(sp.position);flashLight.intensity=2.4}}
+ if(flashLight){flashLight.position.copy(sp.position);flashLight.intensity=2.4*(scale||1)}}
 function spawnSparks(x,y,z,color){if(!scene||x===undefined)return;const N=22,pos=new Float32Array(N*3),vel=[];
  for(let i=0;i<N;i++){pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
   vel.push([(Math.random()-0.5)*5,Math.random()*3.6,(Math.random()-0.5)*5])}
@@ -528,7 +544,7 @@ function syncScene(){if(!state)return;
    g.strokeStyle='rgba(20,90,140,.5)';g.lineWidth=2;
    for(let i=0;i<7;i++){g.beginPath();let x=Math.random()*w,y=h;g.moveTo(x,y);while(y>0){x+=(Math.random()-0.5)*60;y-=36;g.lineTo(x,y)}g.stroke()}
    g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<46;i++)g.fillRect(Math.random()*w,Math.random()*h,5,5)},256,256);
-  const m=new THREE.Mesh(boxGeo(5.2,3.1,0.4),new THREE.MeshLambertMaterial({map:iceTex,transparent:true,opacity:0.95}));
+  const m=new THREE.Mesh(boxGeo(5.2,3.1,0.4),new THREE.MeshStandardMaterial({map:iceTex,transparent:true,opacity:0.95,roughness:0.28,metalness:0.05}));
   m.castShadow=true;m.receiveShadow=true;
   m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xffffff})));
   scene.add(m);wallMeshes.push(m)}
@@ -618,6 +634,7 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
  const myMesh=playerMeshes[you];
  if(myMesh){myMesh.visible=me.alive&&!scoped; // scope me apna banda view na roke
   myMesh.position.set(localPos.x,jumpY,localPos.z);myMesh.rotation.y=yaw;
+  const _gp2=myMesh.userData.parts;if(_gp2&&_gp2.gun){_gp2.gun.position.z=-0.06+recoil*0.09;_gp2.gun.rotation.x=-recoil*0.14}recoil*=Math.exp(-dt*13);
   animateChar(myMesh,moveMag*(sprinting?10:6.2),crouch,sprinting,t)}
  // opponent (interpolated)
  const op=state.players.find(p=>p.id!==you),oi=oppInterpolated();
@@ -677,7 +694,7 @@ function loop(){requestAnimationFrame(loop);if(!renderer||!state)return;
  renderer.render(scene,camera)}
 // ---------- CONTROLS ----------
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift'&&!e.repeat)setAutoRun(!autoRun);
- if(e.key==='1')switchWeapon('revolver');if(e.key==='2')switchWeapon('pistol');if(e.key==='3')switchWeapon('rifle');if(e.key==='4')switchWeapon('awm');
+ if(e.key==='1')switchWeapon('mp40');if(e.key==='2')switchWeapon('pistol');if(e.key==='3')switchWeapon('rifle');if(e.key==='4')switchWeapon('awm');
  if((e.key.toLowerCase()==='e'||e.key.toLowerCase()==='q')&&!e.repeat)toggleScope();
  if(e.key.toLowerCase()==='r')doReload();if(e.key.toLowerCase()==='c')toggleCrouch();
  if(e.key.toLowerCase()==='g')toggleGloo();if(e.key===' '&&jumpY===0)jumpV=0.17;if(e.key.toLowerCase()==='f')tryShoot()});
@@ -768,7 +785,7 @@ function moveCollide(p,mx,mz,walls){depenetrateC(p,walls);
   const nx=clampN(p.x+sx,-30,30);if(!hitsAnyC(nx,p.z,walls))p.x=nx;
   const nz=clampN(p.z+sz,-30,30);if(!hitsAnyC(p.x,nz,walls))p.z=nz}
  depenetrateC(p,walls)}
-const FIRE_RATE={revolver:650,pistol:350,rifle:450,awm:1600}; // FF damage ke hisaab se rate // AWM slow fire
+const FIRE_RATE={mp40:115,pistol:350,rifle:450,awm:1600}; // FF damage ke hisaab se rate // AWM slow fire
 setInterval(()=>{if(!state||state.state!=='playing'){moveMag=0;sprinting=false;return}
  let f=-joy.dy,r=joy.dx;if(keys['w'])f+=1;if(keys['s'])f-=1;if(keys['a'])r-=1;if(keys['d'])r+=1;
  if(autoRun&&joy.dy>0.45)setAutoRun(false); // joystick peeche = auto-run band
@@ -820,8 +837,8 @@ function tryShoot(){if(!state||state.state!=='playing')return;
  if(me.ammo<=0&&!me.reloading){if(now-lastShotAt>400){emptySound();lastShotAt=now;if(autoRun)setAutoRun(false);s.emit('shoot',{yaw,pitch:aimElevation(),ox:camera?camera.position.x:undefined,oy:camera?camera.position.y:undefined,oz:camera?camera.position.z:undefined})}return}
  if(now-lastShotAt>=FIRE_RATE[myWeapon]){lastShotAt=now;gunSound(myWeapon,1);
   if(autoRun)setAutoRun(false); // fire karte hi auto-run band
-  shake=Math.max(shake,myWeapon==='awm'?0.16:myWeapon==='revolver'?0.09:0.045);
-  if(localPos){spawnTracer(localPos.x,1.5,localPos.z,yaw,null,tracerLen());spawnFlash(localPos.x,1.5,localPos.z,yaw)}
+  shake=Math.max(shake,myWeapon==='awm'?0.16:myWeapon==='mp40'?0.028:0.045);recoil=Math.min(1,recoil+(myWeapon==='mp40'?0.55:myWeapon==='awm'?1:0.7));pitch=Math.max(-0.45,pitch-(myWeapon==='mp40'?0.004:myWeapon==='awm'?0.02:0.009)); // recoil: gun peeche + aim halka upar
+  if(localPos){spawnTracer(localPos.x,1.5,localPos.z,yaw,null,tracerLen());spawnFlash(localPos.x,1.5,localPos.z,yaw,myWeapon==='mp40'?0.72:myWeapon==='awm'?1.45:1)}
   s.emit('shoot',{yaw,pitch:aimElevation(),ox:camera?camera.position.x:undefined,oy:camera?camera.position.y:undefined,oz:camera?camera.position.z:undefined})}}
 
 // ---------- BUTTON SETTING (layout editor) ----------
