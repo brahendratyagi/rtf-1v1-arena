@@ -1,15 +1,15 @@
-const express=require('express');const http=require('http');const {Server}=require('socket.io');const path=require('path');
+const express=require('express');const http=require('http');const {Server}=require('socket.io');const path=require('path');const crypto=require('crypto');
 const app=express();const server=http.createServer(app);// v13 connection fix: ping dheere+timeout lamba (mobile/Railway proxy par galat drop na ho),
 // connectionStateRecovery: 30s ke andar reconnect par wahi socket id/room wapas mil jata hai
 const io=new Server(server,{pingInterval:10000,pingTimeout:30000,transports:['websocket','polling'],
- connectionStateRecovery:{maxDisconnectionDuration:30000,skipMiddlewares:true}});
+ connectionStateRecovery:{maxDisconnectionDuration:60000,skipMiddlewares:true}});
 app.use(express.static(path.join(__dirname,'public')));
-app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:13}));
+app.get('/health',(req,res)=>res.json({status:'ok',game:'rtf-1v1-arena',version:14}));
 // v12: AWM sniper + scope; headshot sirf bilkul head me lage tab (tight exact zone), body har gun 20-25
 const WEAPONS={
- revolver:{name:'Revolver',dmgMin:23,dmgMax:25,head:200,rate:650,mag:6,reload:1700},
- pistol:{name:'Pistol',dmgMin:21,dmgMax:24,head:200,rate:260,mag:12,reload:1100},
- rifle:{name:'Rifle',dmgMin:20,dmgMax:23,head:200,rate:115,mag:30,reload:1500},
+ revolver:{name:'M500',dmgMin:23,dmgMax:25,head:200,rate:650,mag:6,reload:1700},
+ pistol:{name:'Desert Eagle',dmgMin:21,dmgMax:24,head:200,rate:260,mag:12,reload:1100},
+ rifle:{name:'AC80',dmgMin:20,dmgMax:23,head:200,rate:115,mag:30,reload:1500},
  awm:{name:'AWM',dmgMin:23,dmgMax:25,head:200,rate:1600,mag:5,reload:2600}}; // AWM slow fire, body phir bhi 20-25 rule me
 const rooms=new Map();
 function code(){let c;do{c=String(Math.floor(100000+Math.random()*900000))}while(rooms.has(c));return c}
@@ -50,13 +50,14 @@ function depenetrate(p,walls){for(let iter=0;iter<3;iter++){let moved=false;
    p.x=w.x+u*l.ax+v*l.nx;p.z=w.z+u*l.az+v*l.nz}
   if(!moved)break}
  p.x=clamp(p.x,-30,30);p.z=clamp(p.z,-30,30)}
-function newPlayer(id,name,i){return {id,name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30,awm:5},reloadingUntil:0,lastShot:0}}
+function newPlayer(id,name,i){return {id,token:crypto.randomUUID(),name:(name||('Player '+(i+1))).slice(0,16),ready:false,score:0,hp:200,x:SPAWNS[i].x,z:SPAWNS[i].z,yaw:SPAWNS[i].yaw,alive:true,gloo:3,glooEquipped:false,crouch:false,sprinting:false,autoRun:false,autoRunOffAt:0,stamina:100,weapon:'rifle',ammo:{revolver:6,pistol:12,rifle:30,awm:5},reloadingUntil:0,lastShot:0}}
 const r3=v=>Math.round(v*1000)/1000;
 function pub(r){return {code:r.code,state:r.state,round:r.round,target:r.target,
  walls:r.walls.map(w=>({x:r3(w.x),z:r3(w.z),yaw:r3(w.yaw),owner:w.owner})),
  timeLeft:r.roundEndsAt?Math.max(0,Math.ceil((r.roundEndsAt-Date.now())/1000)):100,roundEndsAt:r.roundEndsAt||0,serverNow:Date.now(),
  players:r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,score:p.score,hp:p.hp,x:r3(p.x),z:r3(p.z),yaw:r3(p.yaw),alive:p.alive,gloo:p.gloo,glooEquipped:!!p.glooEquipped,crouch:p.crouch,sprinting:p.sprinting,autoRun:!!p.autoRun,stamina:Math.round(p.stamina),weapon:p.weapon,ammo:p.ammo[p.weapon],mag:WEAPONS[p.weapon].mag,reloading:Date.now()<p.reloadingUntil}))}}
 function emit(r){io.to(r.code).emit('room',pub(r))}
+function joinedPayload(r,socket){const p=r.players.find(x=>x.id===socket.id);return {code:r.code,you:socket.id,token:p?p.token:''}}
 function clearRoomTimers(r){if(r.countdownIv){clearInterval(r.countdownIv);r.countdownIv=null}
  if(r.betweenTo){clearTimeout(r.betweenTo);r.betweenTo=null}}
 // Match saaf khatm: timers band, score payload me bhej kar lobby reset (freeze nahi hoga)
@@ -125,10 +126,10 @@ io.on('connection',socket=>{
   else if(was==='lobby'){r.players.forEach(p=>p.ready=false);emit(r)}
   else endMatch(r,'disconnect',r.players[0],left)};
  const me=()=>{const r=room();return r&&r.players.find(p=>p.id===socket.id)};
- socket.on('create',({name})=>{detach();const c=code();const r={code:c,state:'lobby',round:1,target:5,walls:[],roundEndsAt:0,players:[newPlayer(socket.id,name,0)]};rooms.set(c,r);socket.join(c);socket.data.code=c;socket.emit('joined',{code:c,you:socket.id});emit(r)});
+ socket.on('create',({name})=>{detach();const c=code();const r={code:c,state:'lobby',round:1,target:5,walls:[],roundEndsAt:0,players:[newPlayer(socket.id,name,0)]};rooms.set(c,r);socket.join(c);socket.data.code=c;socket.emit('joined',joinedPayload(r,socket));emit(r)});
  socket.on('join',({name,code:c})=>{detach();const r=rooms.get(String(c||'').trim());if(!r)return socket.emit('err','Room nahi mila. Code check karo.');if(r.players.length>=2)return socket.emit('err','Room full hai (2/2).');
   if(r.state!=='lobby')return socket.emit('err','Match chal raha hai, khatm hone par join karo.');
-  r.players.push(newPlayer(socket.id,name,1));socket.join(r.code);socket.data.code=r.code;socket.emit('joined',{code:r.code,you:socket.id});emit(r)});
+  r.players.push(newPlayer(socket.id,name,1));socket.join(r.code);socket.data.code=r.code;socket.emit('joined',joinedPayload(r,socket));emit(r)});
  socket.on('ready',()=>{const r=room();if(!r||r.state!=='lobby')return;const p=me();if(p)p.ready=!p.ready;emit(r);
   if(r.players.length===2&&r.players.every(x=>x.ready)){r.state='countdown';r.roundEndsAt=Date.now()+2400+100000;emit(r);let n=3;
    clearRoomTimers(r);
@@ -161,7 +162,8 @@ io.on('connection',socket=>{
  socket.on('gloo',()=>{const r=room();if(!r||r.state!=='playing')return;const p=me();if(!p||!p.alive)return;
   if(p.glooEquipped){placeGloo(r,p);return} // purana client: dusra click = lagao
   if(p.gloo>0){p.glooEquipped=true;io.to(r.code).emit('glooEquipped',{id:p.id,equipped:true,gloo:p.gloo});emit(r)}});
- socket.on('shoot',d=>{const r=room();if(!r||r.state!=='playing')return;const p=me();const t=r.players.find(x=>x.id!==socket.id);if(!p||!t||!p.alive||!t.alive)return;
+ socket.on('shoot',d=>{const r=room();if(!r||r.state!=='playing'||r.pausedAt)return; // dost disconnect hai to goli nahi, match pause
+  const p=me();const t=r.players.find(x=>x.id!==socket.id);if(!p||!t||!p.alive||!t.alive)return;
   const w=WEAPONS[p.weapon];const now=Date.now();
   p.autoRun=false;p.sprinting=false;p.autoRunOffAt=now; // fire karte hi auto-run band
   if(typeof d.yaw==='number')p.yaw=d.yaw;
@@ -195,33 +197,33 @@ io.on('connection',socket=>{
  socket.on('rematch',()=>{const r=room();if(!r)return;clearRoomTimers(r);r.roundEndsAt=0;r.players.forEach(p=>{p.score=0;p.ready=false;p.autoRun=false;p.sprinting=false});r.round=1;r.state='lobby';r.walls=[];emit(r)});
  socket.on('sync',()=>{const r=room();if(r&&r.players.some(p=>p.id===socket.id))socket.emit('room',pub(r));
   else socket.emit('syncFail')});
- socket.on('rejoin',({name,code:c})=>{const r=rooms.get(String(c||'').trim());
+ socket.on('rejoin',({name,code:c,token})=>{const r=rooms.get(String(c||'').trim());
   if(!r)return socket.emit('rejoinFail','Room khatm ho gaya hai. Naya room banao ya dost ka naya code dalo.');
   const nm=String(name||'').slice(0,16);
-  const dead=r.players.find(p=>p.name===nm&&(p.disconnectedAt||!io.sockets.sockets.get(p.id)));
+  const dead=r.players.find(p=>((token&&p.token===token)||(!token&&p.name===nm))&&(p.disconnectedAt||!io.sockets.sockets.get(p.id)));
   if(dead){dead.id=socket.id;dead.disconnectedAt=0;socket.join(r.code);socket.data.code=r.code;
    if(r.graceTo&&!r.players.some(p=>p.disconnectedAt)){clearTimeout(r.graceTo);r.graceTo=null;
     if(r.pausedAt&&r.roundEndsAt){r.roundEndsAt+=Date.now()-r.pausedAt;r.pausedAt=0}} // round timer wahi se aage
-   socket.emit('joined',{code:r.code,you:socket.id});emit(r);
+   socket.emit('joined',joinedPayload(r,socket));emit(r);
    io.to(r.code).emit('oppBack',{name:dead.name});return}
   if(r.players.length<2&&r.state==='lobby'){r.players.push(newPlayer(socket.id,name,r.players.length));
-   socket.join(r.code);socket.data.code=r.code;socket.emit('joined',{code:r.code,you:socket.id});emit(r);return}
+   socket.join(r.code);socket.data.code=r.code;socket.emit('joined',joinedPayload(r,socket));emit(r);return}
   socket.emit('rejoinFail','Purane room me wapas nahi ja paye. Naya room banao ya dost ka naya code dalo.')});
  socket.on('disconnect',()=>{const r=room();if(!r)return;const was=r.state;const left=r.players.find(p=>p.id===socket.id);
-  if(was==='lobby'||was==='finished'){r.players=r.players.filter(p=>p.id!==socket.id);
-   if(!r.players.length){clearRoomTimers(r);rooms.delete(r.code);return}
-   r.players.forEach(p=>p.ready=false);io.to(r.code).emit('err','Dost room chhod gaya.');emit(r);return}
-  // v13: match ke beech connection gire to seat 25s rakho — reconnect par wahi match resume,
-  // turant endMatch nahi (pehle yahi wajah thi: chhota drop = match khatm + rejoin fail)
-  if(left){left.disconnectedAt=Date.now();left.autoRun=false;left.sprinting=false}
-  if(!r.pausedAt)r.pausedAt=Date.now(); // round timer pause
-  io.to(r.code).emit('oppGone',{name:left?left.name:'Dost',grace:25});emit(r);
+  if(!left)return;
+  // v14: page reload / phone tab band / net drop — seat 60s rakho, lobby ho ya match.
+  // Client naam+code+seat token phone me save rakhta hai, wapas khulte hi apne aap rejoin.
+  left.disconnectedAt=Date.now();left.autoRun=false;left.sprinting=false;left.ready=false;
+  if(was!=='lobby'&&was!=='finished'&&!r.pausedAt)r.pausedAt=Date.now(); // round timer pause
+  io.to(r.code).emit('oppGone',{name:left.name,grace:60});emit(r);
   if(r.graceTo)clearTimeout(r.graceTo);
   r.graceTo=setTimeout(()=>{r.graceTo=null;if(rooms.get(r.code)!==r)return;
    const gone=r.players.find(p=>p.disconnectedAt);if(!gone)return;
    r.players=r.players.filter(p=>p!==gone);r.pausedAt=0;
    if(!r.players.length){clearRoomTimers(r);rooms.delete(r.code);return}
-   endMatch(r,'disconnect',r.players[0],gone)},25000)});
+   if(r.state==='lobby'||r.state==='finished'){r.players.forEach(p=>p.ready=false);
+    io.to(r.code).emit('err','Dost room chhod gaya.');emit(r);return}
+   endMatch(r,'disconnect',r.players[0],gone)},60000)});
 });
 let tickN=0;
 setInterval(()=>{tickN++;for(const r of rooms.values()){try{
@@ -233,4 +235,4 @@ setInterval(()=>{tickN++;for(const r of rooms.values()){try{
  if(r.state==='playing'||r.state==='between'||r.state==='countdown'||tickN%10===0)
   io.to(r.code).emit('state',pub(r));
  }catch(e){console.error('room tick error',r.code,e)}}},50); // v13: state 20Hz (pehle 30Hz) — mobile net par halka
-const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v13 on',PORT));
+const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log('RTF 1v1 Arena v14 on',PORT));
